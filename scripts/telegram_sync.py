@@ -93,6 +93,31 @@ def to_mp3(data):
         return None
 
 
+def say(token, chat_id, text):
+    try:
+        api(token, "sendMessage", chat_id=chat_id, text=text)
+    except Exception as e:
+        print("Reponse au prive impossible : %s" % e)
+
+
+def is_member(token, state, uid):
+    """Vrai si uid est membre du groupe familial (verifie une fois, puis memorise)."""
+    if not uid or state.get("chat_id") is None:
+        return False
+    ok = state.setdefault("members_ok", [])
+    if uid in ok:
+        return True
+    try:
+        st = api(token, "getChatMember", chat_id=state["chat_id"], user_id=uid).get("status")
+    except Exception as e:
+        print("Verification membre impossible : %s" % e)
+        return False
+    if st in ("creator", "administrator", "member", "restricted"):
+        ok.append(uid)
+        return True
+    return False
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -129,12 +154,21 @@ def main():
     for u in updates:
         state["offset"] = u["update_id"] + 1
         m = u.get("message")
-        if not m or m["chat"]["type"] not in ("group", "supergroup"):
+        if not m:
             continue
         cid = m["chat"]["id"]
-        if state.get("chat_id") is None:
+        private = m["chat"]["type"] == "private"
+        if private:
+            # Message prive au robot : accepte seulement d'un membre du groupe familial.
+            uid = (m.get("from") or {}).get("id")
+            if not is_member(token, state, uid):
+                say(token, cid, "Désolé, seuls les membres du groupe familial peuvent écrire au cadre.")
+                continue
+        elif m["chat"]["type"] not in ("group", "supergroup"):
+            continue
+        elif state.get("chat_id") is None:
             state["chat_id"] = cid  # le premier groupe vu devient le seul accepte
-        if cid != state["chat_id"]:
+        if not private and cid != state["chat_id"]:
             if m.get("migrate_from_chat_id") == state["chat_id"]:
                 state["chat_id"] = cid  # groupe passe en supergroupe
             else:
@@ -143,7 +177,8 @@ def main():
         when = dt.datetime.fromtimestamp(m["date"], PARIS)
         who = (m.get("from") or {}).get("first_name") or "Quelqu'un"
         text = (m.get("text") or m.get("caption") or "").strip()
-        item = {"id": m["message_id"], "date": when.strftime("%Y-%m-%d"),
+        mid = ("p%d" % m["message_id"]) if private else m["message_id"]
+        item = {"id": mid, "date": when.strftime("%Y-%m-%d"),
                 "time": "%dh%02d" % (when.hour, when.minute), "from": who, "text": text}
 
         ma = re.match(r"^/anniv\w*(?:@\w+)?\s+(.+?)\s+(\d{1,2})[/.-](\d{1,2})\s*$", text, re.I)
@@ -152,13 +187,19 @@ def main():
             index["birthdays"] = [b for b in index["birthdays"] if b["name"].lower() != name.lower()]
             index["birthdays"].append({"name": name, "day": d, "month": mo})
             changed = True
+            if private:
+                say(token, cid, "Anniversaire noté : %s le %02d/%02d." % (name, d, mo))
             continue
         if re.match(r"^/suppr", text, re.I):
             rep = (m.get("reply_to_message") or {}).get("message_id")
+            if rep and private:
+                rep = "p%d" % rep
             if rep:
                 index["photos"] = [p for p in index["photos"] if p.get("id") != rep]
                 index["messages"] = [x for x in index["messages"] if x.get("id") != rep]
                 changed = True
+                if private:
+                    say(token, cid, "Supprimé du cadre.")
             continue
         if text.startswith("/"):
             continue
@@ -212,6 +253,10 @@ def main():
             item["type"] = "text"
         else:
             continue
+        if private:
+            item["private"] = True
+            say(token, cid, "Photo ajoutée au diaporama." if (only_frame and item.get("type") == "photo")
+                else "Reçu : visible sur la tablette dans quelques minutes.")
         if only_frame and item.get("type") == "photo":
             changed = True
             continue
