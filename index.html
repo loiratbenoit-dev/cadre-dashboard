@@ -517,10 +517,26 @@ var famMsgSig="";
 var PAL=[["#6366f1","#eef0ff","#262a55"],["#f97316","#fff1e6","#4a2a14"],["#10b981","#e7f8f1","#143b2f"],["#e11d48","#ffe8ee","#4a1626"],
   ["#0ea5e9","#e6f6fd","#123848"],["#a855f7","#f5ebff","#3a1d52"],["#ca8a04","#fdf6dc","#433510"],["#14b8a6","#e3f8f6","#123d3a"]];
 function palOf(name){ var h=0; for(var i=0;i<name.length;i++){ h=(h*31+name.charCodeAt(i))%9973; } return PAL[h%PAL.length]; }
+function msgTime(m){ /* date "AAAA-MM-JJ" + heure "21h05" -> millisecondes */
+  var d=String(m.date||"").split("-"), h=String(m.time||"0h00").split("h");
+  return new Date(+d[0],(+d[1])-1,+d[2],+h[0]||0,+h[1]||0).getTime(); }
+/* Reveil en douceur : a 7h, chant d'oiseau si des messages sont arrives pendant la nuit */
+setInterval(function(){
+  var n=new Date(), h=n.getHours(); if(h<7||h>=11){ return; }
+  if(!FAM.recent){ return; }
+  var key=todayISO(); if(localStorage.getItem("morningChime")===key){ return; }
+  var seven=new Date(n.getFullYear(),n.getMonth(),n.getDate(),7,0).getTime(), from=seven-9*3600000, got=false, l=FAM.recent||[];
+  for(var i=0;i<l.length;i++){ if(l[i].ts>=from && l[i].ts<seven){ got=true; } }
+  try{ localStorage.setItem("morningChime",key); }catch(e){}
+  if(got){ chime(); setTimeout(chime,2500); }
+},30000);
 function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function renderFamily(ix){
-  var t=todayISO(), ms=[], i;
-  for(i=0;i<(ix.messages||[]).length;i++){ if(ix.messages[i].date===t){ ms.push(ix.messages[i]); } }
+  var t=todayISO(), ms=[], i, lim=new Date().getTime()-24*3600000;
+  /* 24 h glissantes : un message de 23h reste visible le lendemain, marque "Hier" */
+  for(i=0;i<(ix.messages||[]).length;i++){ var mm=ix.messages[i], ts=msgTime(mm);
+    if(ts>=lim){ var cm={}; for(var k0 in mm){ cm[k0]=mm[k0]; } cm.ts=ts; if(mm.date!==t){ cm.time="Hier "+mm.time; } ms.push(cm); } }
+  FAM.recent=ms;
   checkNew(ms);
   ms.reverse();
   /* Regroupe les photos envoyees d'un coup par la meme personne (meme minute) en une seule carte */
