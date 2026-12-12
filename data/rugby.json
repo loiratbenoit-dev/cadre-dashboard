@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T18:50",
+ "updated": "2026-12-12T18:54",
  "next": [
   {
    "key": "2027-02-06",
@@ -31,62 +31,51 @@
  ],
  "results": [
   {
-   "key": "2026-03-14",
-   "kickoff": "2026-03-14T21:10",
+   "key": "2026-11-29",
+   "kickoff": "2026-11-29T17:40",
    "home": "France",
-   "away": "Angleterre",
+   "away": "Afrique du Sud",
+   "venue": "Allianz Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 40,
+   "as": 34
+  },
+  {
+   "key": "2026-11-21",
+   "kickoff": "2026-11-21T21:10",
+   "home": "France",
+   "away": "Argentine",
    "venue": "Stade de France",
-   "comp": "Tournoi des 6 Nations",
+   "comp": "Nations Championship",
    "done": true,
-   "hs": 48,
-   "as": 46
+   "hs": 45,
+   "as": 17
   },
   {
-   "key": "2026-03-07",
-   "kickoff": "2026-03-07T15:10",
-   "home": "Écosse",
-   "away": "France",
-   "venue": "Scottish Gas Murrayfield",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 50,
-   "as": 40
-  },
-  {
-   "key": "2026-02-22",
-   "kickoff": "2026-02-22T16:10",
+   "key": "2026-11-13",
+   "kickoff": "2026-11-13T21:10",
    "home": "France",
-   "away": "Italie",
-   "venue": "Stade Pierre Mauroy",
-   "comp": "Tournoi des 6 Nations",
+   "away": "Afrique du Sud",
+   "venue": "Stade de France",
+   "comp": "Nations Championship",
    "done": true,
-   "hs": 33,
-   "as": 8
+   "hs": 21,
+   "as": 19
   },
   {
-   "key": "2026-02-15",
-   "kickoff": "2026-02-15T16:10",
-   "home": "Pays de Galles",
-   "away": "France",
-   "venue": "Principality Stadium",
-   "comp": "Tournoi des 6 Nations",
+   "key": "2026-11-07",
+   "kickoff": "2026-11-07T21:10",
+   "home": "France",
+   "away": "Fidji",
+   "venue": "Groupama Stadium",
+   "comp": "Nations Championship",
    "done": true,
-   "hs": 12,
-   "as": 54
+   "hs": 54,
+   "as": 17
   }
  ],
  "all": [
-  {
-   "key": "2025-01-31",
-   "kickoff": "2025-01-31T21:15",
-   "home": "France",
-   "away": "Pays de Galles",
-   "venue": "Stade de France",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 43,
-   "as": 0
-  },
   {
    "key": "2025-02-08",
    "kickoff": "2025-02-08T17:45",
@@ -251,6 +240,83 @@
    "done": true,
    "hs": 48,
    "as": 46
+  },
+  {
+   "key": "2026-07-04",
+   "kickoff": "2026-07-04T08:10",
+   "home": "Nouvelle-Zélande",
+   "away": "France",
+   "venue": "One NZ Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 34,
+   "as": 32
+  },
+  {
+   "key": "2026-07-11",
+   "kickoff": "2026-07-11T08:40",
+   "home": "Australie",
+   "away": "France",
+   "venue": "Suncorp Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 26,
+   "as": 42
+  },
+  {
+   "key": "2026-07-18",
+   "kickoff": "2026-07-18T09:40",
+   "home": "Japon",
+   "away": "France",
+   "venue": "MUFG Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 15,
+   "as": 42
+  },
+  {
+   "key": "2026-11-07",
+   "kickoff": "2026-11-07T21:10",
+   "home": "France",
+   "away": "Fidji",
+   "venue": "Groupama Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 54,
+   "as": 17
+  },
+  {
+   "key": "2026-11-13",
+   "kickoff": "2026-11-13T21:10",
+   "home": "France",
+   "away": "Afrique du Sud",
+   "venue": "Stade de France",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 21,
+   "as": 19
+  },
+  {
+   "key": "2026-11-21",
+   "kickoff": "2026-11-21T21:10",
+   "home": "France",
+   "away": "Argentine",
+   "venue": "Stade de France",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 45,
+   "as": 17
+  },
+  {
+   "key": "2026-11-29",
+   "kickoff": "2026-11-29T17:40",
+   "home": "France",
+   "away": "Afrique du Sud",
+   "venue": "Allianz Stadium",
+   "comp": "Nations Championship",
+   "done": true,
+   "hs": 40,
+   "as": 34
   },
   {
    "key": "2027-02-06",
