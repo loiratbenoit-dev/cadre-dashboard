@@ -10,6 +10,11 @@
 <title>Tableau de bord familial — Savigny-sur-Braye</title>
 <style>
   /* Compatible anciens navigateurs (WebView Android 6, moteur ~2015) : pas de grid, pas de backdrop-filter, flexbox + calc uniquement */
+  @font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;
+    src:url(fonts/greatvibes-latin.woff2) format("woff2"),url(fonts/greatvibes.ttf) format("truetype");}
+  .hello{font-family:"Great Vibes",cursive;font-size:64px;line-height:1.1;text-align:center;
+    color:#2f3a8f;padding:2px 8px 6px;text-shadow:0 2px 6px rgba(47,58,143,.15)}
+  .hello span{color:#f97316;padding:0 .12em}
   html,body{margin:0;height:100%}
   *{box-sizing:border-box}
   body{
@@ -104,6 +109,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="hello">Bonjour <span>Annette</span> et <span>Dominique</span></div>
   <header>
     <div class="clock">
       <div class="time" id="time">--:--</div>
@@ -275,6 +281,16 @@ function goPhotos(){
 }
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
+
+/* Plein ecran au premier toucher (masque la barre de Chrome) */
+function goFull(){
+  var d=document, e=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement){return;}
+  var f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen;
+  if(f){ try{ f.call(e); }catch(x){} }
+}
+document.addEventListener("click",goFull,false);
+document.addEventListener("touchend",goFull,false);
 </script>
 </body>
 </html>
