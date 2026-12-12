@@ -3,7 +3,6 @@
 Lance par GitHub Actions (.github/workflows/donnees.yml). Chaque source est
 independante : si l'une echoue, son ancien fichier est conserve.
 """
-import csv
 import datetime as dt
 import email.utils
 import io
@@ -13,7 +12,6 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-import zipfile
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 UA = {"User-Agent": "Mozilla/5.0 (dashboard familial)"}
@@ -80,67 +78,10 @@ def news():
     save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z", "items": items})
 
 
-def loto_rows(url):
-    z = zipfile.ZipFile(io.BytesIO(get(url)))
-    for name in z.namelist():
-        if name.lower().endswith(".csv"):
-            text = z.read(name).decode("latin-1")
-            for r in csv.DictReader(io.StringIO(text), delimiter=";"):
-                yield r
-
-
-def parse_day(raw):
-    raw = (raw or "").strip()
-    for fmt in ("%d/%m/%Y", "%Y%m%d", "%Y-%m-%d", "%d/%m/%y"):
-        try:
-            return dt.datetime.strptime(raw, fmt).date()
-        except ValueError:
-            pass
-    return None
-
-
-def loto_api():
-    # Point d'acces utilise par le site fdj.fr (non documente, peut changer).
-    j = json.loads(get("https://www.fdj.fr/api/service-draws/v1/games/loto/draws?include=results&range=0-0"))
-    print("api loto:", json.dumps(j, ensure_ascii=False)[:600])
-    return j
-
-
-def loto():
-    try:
-        loto_api()
-    except Exception as e:
-        print("api loto KO", repr(e))
-    # Les liens de telechargement changent : on les lit sur la page historique de la FDJ.
-    page = get("https://www.fdj.fr/jeux-de-tirage/loto/historique").decode("utf-8", "replace")
-    urls = sorted(set(re.findall(r"https://[^\"'\s]*static-draws[^\"'\s]*?\.zip", page)))
-    urls = [u for u in urls if "loto" in u.lower() and "grand" not in u.lower() and "super" not in u.lower()]
-    print("liens loto:", urls)
-    best = None
-    for u in urls:
-        try:
-            for r in loto_rows(u):
-                d = parse_day(r.get("date_de_tirage"))
-                if d and "boule_1" in r and (best is None or d > best[0]):
-                    best = (d, r)
-        except Exception as e:
-            print("lien ignore", u, repr(e))
-    assert best, "aucun tirage"
-    d, r = best
-    age = (dt.date.today() - d).days
-    assert age <= 10, "dernier tirage trop ancien : %s" % d
-    nums = sorted(int(r["boule_%d" % i]) for i in range(1, 6))
-    nxt = d + dt.timedelta(days=1)
-    while nxt.weekday() not in (0, 2, 5):  # lundi, mercredi, samedi
-        nxt += dt.timedelta(days=1)
-    save("loto.json", {"date": "Tirage du " + fr_date(d), "numbers": nums,
-                       "chance": int(r["numero_chance"]), "next": fr_date(nxt)})
-
-
 def main():
     os.makedirs(DATA, exist_ok=True)
     failed = []
-    for fn in (meteo, news, loto):
+    for fn in (meteo, news):
         try:
             fn()
         except Exception as e:  # une source en panne ne bloque pas les autres

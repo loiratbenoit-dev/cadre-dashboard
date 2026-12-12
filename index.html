@@ -76,9 +76,6 @@
   .tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:#effaf3;font-size:19px;line-height:1.35}
   .tip b{color:#0f7a43}
   .news .row .tx{font-size:20px}
-  .balls span{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;border-radius:50%;background:#2f6fdb;color:#fff;
-    font-weight:800;font-size:19px;margin:6px 6px 0 0}
-  .balls span.ch{background:#f97316}
   .err{color:#f97316;font-size:18px}
   .foot{text-align:center;color:#6b7280;font-size:14px;margin:16px 0 4px}
   /* Nuit (22h-7h) */
@@ -153,15 +150,11 @@
       <div class="row"><div class="ic">&#127874;</div><div class="tx">Anniversaires<small>Bient&ocirc;t, ajout&eacute;s par la famille</small></div></div>
     </section>
 
-    <section class="card w67 news">
+    <section class="card w100 news">
       <h2>&#128240; Nouvelle R&eacute;publique &mdash; Loir-et-Cher</h2>
       <div id="news"><div class="wx-desc">Chargement&hellip;</div></div>
     </section>
 
-    <section class="card w33">
-      <h2>&#127920; Dernier tirage du Loto</h2>
-      <div id="loto"><div class="wx-desc">Chargement&hellip;</div></div>
-    </section>
 
   </div>
   <div class="foot" id="foot"></div>
@@ -377,24 +370,12 @@ function loadNews(){
     $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>';
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
 }
-function loadLoto(){
-  getJSON(bust("data/loto.json"),function(j){
-    if(!j.numbers){ $("loto").innerHTML='<div class="err">Résultats indisponibles pour le moment.</div>'; return; }
-    var h='<div class="wx-desc" style="margin-top:0">'+esc(j.date||"")+'</div><div class="balls">', i;
-    for(i=0;i<j.numbers.length;i++){ h+='<span>'+j.numbers[i]+'</span>'; }
-    if(j.chance!=null){ h+='<span class="ch">'+j.chance+'</span>'; }
-    h+='</div>';
-    if(j.next){ h+='<div class="wx-desc">Prochain tirage : '+esc(j.next)+'</div>'; }
-    $("loto").innerHTML=h;
-  },function(){ $("loto").innerHTML='<div class="err">Résultats indisponibles pour le moment.</div>'; });
-}
 function goPhotos(){
   try{ window.location.href="intent://media/external/images/media#Intent;action=android.intent.action.VIEW;type=image/*;end"; }catch(e){}
 }
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
-loadLoto(); setInterval(loadLoto,60*60*1000);
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
 setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()===0){location.reload();}},60000);
 

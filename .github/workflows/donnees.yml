@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Recuperer meteo, presse, loto
+      - name: Recuperer meteo et presse
         run: python3 scripts/fetch_data.py
       - name: Enregistrer
         run: |
