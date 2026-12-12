@@ -301,7 +301,7 @@ function fetesFamille(key){ /* prenoms de la famille fetes ce jour (cle MMJJ) */
   var sa=SAINTS[key], out=[], l=famNames(), i, j;
   if(!sa){ return out; }
   var parts=sa.split(/&|,/);
-  for(i=0;i<l.length;i++){ var n=norm(l[i]), al=[n].concat(ALIAS[n]||[]);
+  for(i=0;i<l.length;i++){ var n=norm(l[i]).split(" ")[0], al=[n].concat(ALIAS[n]||[]);
     for(j=0;j<parts.length;j++){ if(al.indexOf(norm(parts[j]))>=0){ out.push(l[i]); break; } } }
   return out;
 }
