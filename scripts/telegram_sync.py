@@ -181,6 +181,14 @@ def main():
         item = {"id": mid, "date": when.strftime("%Y-%m-%d"),
                 "time": "%dh%02d" % (when.hour, when.minute), "from": who, "text": text}
 
+        md = re.match(r"^/anniv\w*(?:@\w+)?\s+(.+?)\s+(?:suppr\w*|effacer|retirer)\s*$", text, re.I)
+        if md:
+            name = md.group(1)
+            index["birthdays"] = [b for b in index["birthdays"] if b["name"].lower() != name.lower()]
+            changed = True
+            if private:
+                say(token, cid, "Anniversaire retiré : %s." % name)
+            continue
         ma = re.match(r"^/anniv\w*(?:@\w+)?\s+(.+?)\s+(\d{1,2})[/.-](\d{1,2})\s*$", text, re.I)
         if ma:
             name, d, mo = ma.group(1), int(ma.group(2)), int(ma.group(3))
