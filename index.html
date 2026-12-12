@@ -162,6 +162,20 @@
   html.sky-dusk body{background-color:#f8ece6} html.sky-eve body{background-color:#e6e8f7}
   body.night .top{background:#0e1424 !important}
   body.night{background-color:#0e1424 !important}
+  .glow{-webkit-animation:glow 2s ease-in-out 30;animation:glow 2s ease-in-out 30}
+  @-webkit-keyframes glow{0%,100%{box-shadow:0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 0 6px rgba(250,204,21,.55),0 0 26px rgba(250,204,21,.6)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 0 6px rgba(250,204,21,.55),0 0 26px rgba(250,204,21,.6)}}
+  #decor span.cf{border-radius:2px;opacity:.9}
+  .wx-ico span{display:inline-block}
+  .a-sun{-webkit-animation:spin 24s linear infinite;animation:spin 24s linear infinite}
+  .a-cloud{-webkit-animation:drift 6s ease-in-out infinite;animation:drift 6s ease-in-out infinite}
+  .a-rain,.a-snow{-webkit-animation:bob 2.4s ease-in-out infinite;animation:bob 2.4s ease-in-out infinite}
+  .a-storm{-webkit-animation:shake 3s ease-in-out infinite;animation:shake 3s ease-in-out infinite}
+  @-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}} @keyframes spin{to{transform:rotate(360deg)}}
+  @-webkit-keyframes drift{0%,100%{-webkit-transform:translateX(-6px)}50%{-webkit-transform:translateX(6px)}} @keyframes drift{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+  @-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(-3px)}50%{-webkit-transform:translateY(4px)}} @keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+  @-webkit-keyframes shake{0%,90%,100%{-webkit-transform:none}93%{-webkit-transform:translateX(-4px) rotate(-4deg)}96%{-webkit-transform:translateX(4px) rotate(4deg)}} @keyframes shake{0%,90%,100%{transform:none}93%{transform:translateX(-4px) rotate(-4deg)}96%{transform:translateX(4px) rotate(4deg)}}
+  .hello .g{color:inherit;padding:0}
 </style>
 </head>
 <body>
@@ -173,7 +187,7 @@
       <div class="date" id="date">&mdash;</div>
       <div class="sun" id="sun">&#9728;&#65039; Lever &mdash; &middot; Coucher &mdash;</div>
     </div>
-    <div class="hello">Bonjour <span>Annette</span> et <span>Dominique</span></div>
+    <div class="hello"><span id="greet" class="g">Bonjour</span> <span>Annette</span> et <span>Dominique</span></div>
     <div class="headright">
       <div class="btns"><button class="navbtn" onclick="goPhotos()">&#128444;&#65039; Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir">&#128260;</button></div>
       <div class="saint" id="saint">Saint du jour : &mdash;</div>
@@ -362,6 +376,8 @@ function tick(){
   $("time").innerHTML=pad(d.getHours())+":"+pad(d.getMinutes());
   var night=(d.getHours()>=22||d.getHours()<7);
   document.body.className=night?"night":"";
+  var hh=d.getHours(), gr=(hh>=18||hh<5)?"Bonsoir":(hh>=12?"Bon apr&egrave;s-midi":"Bonjour");
+  if($("greet").innerHTML!==gr){ $("greet").innerHTML=gr; if(window.padHello){ setTimeout(padHello,50); } }
   if(d.getDate()!==lastDay){
     lastDay=d.getDate();
     $("date").innerHTML=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear();
@@ -425,7 +441,8 @@ function renderAprem(j){
 function renderWeather(j){
   var c=j.current, D=j.daily;
   var w=wmo(c.weather_code);
-  $("wxnow").innerHTML='<div class="wx-ico">'+w[1]+'</div><div><div class="wx-temp">'+Math.round(c.temperature_2m)+'°</div><div class="wx-desc">'+w[0]+'</div></div>';
+  var wc=c.weather_code, an=(wc<=1?"a-sun":(wc<=48?"a-cloud":(wc>=95?"a-storm":((wc>=71&&wc<=77)||wc===85||wc===86?"a-snow":"a-rain"))));
+  $("wxnow").innerHTML='<div class="wx-ico"><span class="'+an+'">'+w[1]+'</span></div><div><div class="wx-temp">'+Math.round(c.temperature_2m)+'°</div><div class="wx-desc">'+w[0]+'</div></div>';
   var rain=(D.precipitation_sum[0]==null?0:D.precipitation_sum[0]);
   $("wxmeta").innerHTML=
     '<div><span>Min / Max</span>'+Math.round(D.temperature_2m_min[0])+'° / '+Math.round(D.temperature_2m_max[0])+'°</div>'+
@@ -559,6 +576,7 @@ function renderFamily(ix){
   for(i=0;i<bn.length;i++){
     bh+='<div class="mitem bday"><div class="bdi">&#127874;</div><div class="bdt">Joyeux anniversaire<br><b>'+esc(bn[i])+'</b> !</div><div class="bdi">&#127881;</div></div>';
   }
+  if(bn.length && !FAM.confetti){ FAM.confetti=true; confetti(); }
   var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night+"|"+bn.join(",");
   if(sig!==famMsgSig){
     famMsgSig=sig;
@@ -568,7 +586,8 @@ function renderFamily(ix){
       for(i=0;i<ms.length && i<6;i++){
         var m=ms[i];
         var c=palOf(m.from||"?");
-        h+='<div class="mitem" style="background:'+(night?c[2]:c[1])+';border-left:8px solid '+c[0]+(night?';color:#eef1f8':'')+'">'+
+        var isNew=FAM.fresh && FAM.freshUntil>new Date().getTime() && (FAM.fresh.indexOf(String(m.id))>=0 || (m.pics && (function(){ for(var z=0;z<m.pics.length;z++){ if(FAM.fresh.indexOf(String(m.pics[z].id))>=0){ return true; } } return false; })()));
+        h+='<div class="mitem'+(isNew?' glow':'')+'" style="background:'+(night?c[2]:c[1])+';border-left:8px solid '+c[0]+(night?';color:#eef1f8':'')+'">'+
           '<div class="av" style="background:'+c[0]+'">'+esc((m.from||"?").charAt(0).toUpperCase())+'</div>'+
           '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
         if(m.type==="photo" && m.pics.length===1){
@@ -626,6 +645,8 @@ function checkNew(ms){
   try{ seen=JSON.parse(localStorage.getItem("seenIds")||"null"); }catch(e){}
   for(i=0;i<ms.length;i++){ ids.push(String(ms[i].id)); if(seen && seen.indexOf(String(ms[i].id))<0){ fresh=true; } }
   try{ localStorage.setItem("seenIds",JSON.stringify(ids.slice(-100))); }catch(e){}
+  if(fresh){ FAM.freshUntil=new Date().getTime()+60000; FAM.fresh=[];
+    for(i=0;i<ids.length;i++){ if(seen.indexOf(ids[i])<0){ FAM.fresh.push(ids[i]); } } }
   if(fresh && h>=7 && h<22){
     chime(); setTimeout(chime,2500);
     if($("photos") && $("photos").style.display==="block"){ showDash(true); }
@@ -725,6 +746,17 @@ function skyTint(){
 }
 skyTint(); setInterval(skyTint,60000);
 
+/* Confettis le jour d'un anniversaire : remplacent le decor de saison. */
+function confetti(){
+  var old=$("decor"); if(old){ old.parentNode.removeChild(old); }
+  var cols=["#ec4899","#f97316","#facc15","#22c55e","#3b82f6","#a855f7"], box=document.createElement("div"), h="";
+  box.id="decor";
+  for(var i=0;i<22;i++){
+    var left=Math.round(Math.random()*98), dur=7+Math.random()*7, delay=-Math.random()*dur, w=8+Math.round(Math.random()*6);
+    h+='<span class="cf" style="left:'+left+'%;width:'+w+'px;height:'+Math.round(w*1.6)+'px;background:'+cols[i%cols.length]+';-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;-webkit-animation-delay:'+delay+'s;animation-delay:'+delay+'s"></span>';
+  }
+  box.innerHTML=h; document.body.appendChild(box);
+}
 /* Decor de saison : flocons l'hiver, petales au printemps, papillons l'ete, feuilles l'automne. */
 (function(){
   var m=new Date().getMonth(), d=new Date().getDate(), set, n=12;
@@ -737,7 +769,7 @@ skyTint(); setInterval(skyTint,60000);
     var left=Math.round(Math.random()*96), dur=14+Math.random()*14, delay=-Math.random()*dur, size=18+Math.round(Math.random()*16);
     h+='<span style="left:'+left+'%;font-size:'+size+'px;-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;-webkit-animation-delay:'+delay+'s;animation-delay:'+delay+'s">'+set[i%set.length]+'</span>';
   }
-  box.innerHTML=h; document.body.appendChild(box);
+  box.innerHTML=h; if(!$("decor")){ document.body.appendChild(box); }
 })();
 
 tick(); setInterval(tick,1000);
