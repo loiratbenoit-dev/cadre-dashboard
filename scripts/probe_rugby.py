@@ -13,6 +13,5 @@ def show(evs,tag):
         sc=[(x["team"]["displayName"],x.get("score")) for x in c["competitors"]]
         bc=[b.get("names") for b in c.get("broadcasts",[])]
         print(tag,e["date"],n,st,sc,bc,c.get("venue",{}).get("fullName"))
-for lg in ["180659","289234","164205"]:
-    j=get("https://site.api.espn.com/apis/site/v2/sports/rugby/%s/teams/9/schedule"%lg); show(j.get("events",[]),"SCHED"+lg)
-    j=get("https://site.api.espn.com/apis/site/v2/sports/rugby/%s/scoreboard?dates=20260101-20271231&limit=300"%lg); show(j.get("events",[]),"SB"+lg)
+for lg,ds in [("180659",""),("180659","?dates=2027"),("180659","?dates=20270201-20270321"),("289234",""),("289234","?dates=20261101-20261130"),("289234","?dates=2026"),("289234","?dates=2027")]:
+    j=get("https://site.api.espn.com/apis/site/v2/sports/rugby/%s/scoreboard%s"%(lg,ds)); print("N",len(j.get("events",[]))); show(j.get("events",[]),"SB"+lg+ds)
