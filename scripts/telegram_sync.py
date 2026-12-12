@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
@@ -42,10 +43,22 @@ def dec(key, blob):
     return AESGCM(key).decrypt(blob[:12], blob[12:], None)
 
 
+def fetch(url, timeout):
+    # Le reseau des serveurs GitHub coupe parfois la connexion : on reessaie.
+    last = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as r:
+                return r.read()
+        except OSError as e:
+            last = e
+            time.sleep(3 * (attempt + 1))
+    raise last
+
+
 def api(token, method, **params):
     url = "https://api.telegram.org/bot%s/%s?%s" % (token, method, urllib.parse.urlencode(params))
-    with urllib.request.urlopen(url, timeout=40) as r:
-        j = json.loads(r.read())
+    j = json.loads(fetch(url, 40))
     if not j.get("ok"):
         raise RuntimeError("Telegram %s: %s" % (method, j.get("description")))
     return j["result"]
@@ -56,8 +69,7 @@ def download(token, file_id):
     if info.get("file_size", 0) > MAX_BYTES:
         return None
     url = "https://api.telegram.org/file/bot%s/%s" % (token, info["file_path"])
-    with urllib.request.urlopen(url, timeout=120) as r:
-        return r.read()
+    return fetch(url, 120)
 
 
 def load_json(path, default):
