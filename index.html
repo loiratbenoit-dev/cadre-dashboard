@@ -477,6 +477,7 @@ function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth
 function renderFamily(ix){
   var t=todayISO(), ms=[], i;
   for(i=0;i<(ix.messages||[]).length;i++){ if(ix.messages[i].date===t){ ms.push(ix.messages[i]); } }
+  checkNew(ms);
   ms.reverse();
   /* Regroupe les photos envoyees d'un coup par la meme personne (meme minute) en une seule carte */
   var gm=[], j;
@@ -531,6 +532,33 @@ function renderFamily(ix){
 function renderBirthdays(bs){
   var sig=JSON.stringify(bs); if(sig===JSON.stringify(BDAYS)){ return; }
   BDAYS=bs; renderFetes(new Date());
+}
+/* Carillon a l'arrivee d'un nouveau message (pas la nuit, pas au premier chargement). */
+var ACTX=null;
+function audioCtx(){ var C=window.AudioContext||window.webkitAudioContext; if(!C){ return null; }
+  if(!ACTX){ try{ ACTX=new C(); }catch(e){ return null; } }
+  if(ACTX.state==="suspended" && ACTX.resume){ try{ ACTX.resume(); }catch(e){} }
+  return ACTX; }
+document.addEventListener("touchstart",audioCtx,false); document.addEventListener("click",audioCtx,false);
+function chime(){
+  var c=audioCtx(); if(!c){ return; }
+  var notes=[[880,0],[1175,0.22],[1568,0.44]], t0=c.currentTime+0.05;
+  for(var i=0;i<notes.length;i++){
+    var o=c.createOscillator(), g=c.createGain(), st=t0+notes[i][1];
+    o.type="sine"; o.frequency.value=notes[i][0];
+    g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(0.5,st+0.02); g.gain.exponentialRampToValueAtTime(0.0001,st+0.9);
+    o.connect(g); g.connect(c.destination); o.start(st); o.stop(st+1);
+  }
+}
+function checkNew(ms){
+  var seen=null, ids=[], fresh=false, i, h=new Date().getHours();
+  try{ seen=JSON.parse(localStorage.getItem("seenIds")||"null"); }catch(e){}
+  for(i=0;i<ms.length;i++){ ids.push(String(ms[i].id)); if(seen && seen.indexOf(String(ms[i].id))<0){ fresh=true; } }
+  try{ localStorage.setItem("seenIds",JSON.stringify(ids.slice(-100))); }catch(e){}
+  if(fresh && h>=7 && h<22){
+    chime(); setTimeout(chime,2500);
+    if($("photos") && $("photos").style.display==="block"){ showDash(true); }
+  }
 }
 function loadFamily(){
   getBin(bust("data/tg/index.bin"),function(buf){
