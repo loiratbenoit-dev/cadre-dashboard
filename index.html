@@ -573,10 +573,10 @@ document.addEventListener("touchend",goFull,false);
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
 
 /* Defilement automatique lent : pause en haut, descend, pause en bas, remonte.
-   Un toucher met en pause 60 s pour laisser la main. */
+   Un toucher met en pause 30 s pour laisser la main. */
 (function(){
-  var SPEED=0.6, PAUSE_END=12000, PAUSE_TOUCH=60000, STEP_MS=30;
-  var dir=1, holdUntil=new Date().getTime()+PAUSE_END, pos=0;
+  var SPEED=0.6, PAUSE_END=8000, PAUSE_TOUCH=30000, PAUSE_START=3000, STEP_MS=30;
+  var dir=1, holdUntil=new Date().getTime()+PAUSE_START, pos=0;
   function maxY(){ var d=document.documentElement, b=document.body;
     return Math.max(d.scrollHeight,b.scrollHeight)-(window.innerHeight||d.clientHeight); }
   function hold(ms){ holdUntil=new Date().getTime()+ms; }
