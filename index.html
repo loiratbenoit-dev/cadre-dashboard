@@ -972,6 +972,23 @@ function festive(){
 }
 festive(); setInterval(festive,60000);
 
+/* Bouton Retour d'Android : on garde toujours une page "d'avance" dans l'historique,
+   pour que Retour ne ferme jamais l'appli (il ferme juste le diaporama ou la video). */
+(function(){
+  if(!window.history||!history.pushState){ return; }
+  var depth=0;
+  function arm(){ if(depth<3){ try{ history.pushState({dash:1},"",location.href); depth++; }catch(e){} } }
+  arm(); arm();
+  document.addEventListener("touchstart",arm,false); document.addEventListener("click",arm,false);
+  window.addEventListener("popstate",function(){
+    depth=Math.max(0,depth-1);
+    if($("vid") && $("vid").style.display==="block" && window.closeVid){ closeVid(); }
+    else if($("pgridbox") && $("pgridbox").innerHTML){ closeGrid(); }
+    else if(FAM.mode==="photos"){ showDash(true); }
+    arm();
+  },false);
+})();
+
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadFamWx(); setInterval(loadFamWx,30*60*1000);
