@@ -528,7 +528,9 @@ function showPhotos(){
 }
 function nextPhoto(){
   if(FAM.mode!=="photos"||!FAM.photos.length){ return; }
-  FAM.idx=(FAM.idx+1)%FAM.photos.length;
+  var n=FAM.photos.length, k=Math.floor(Math.random()*n);
+  if(n>1 && k===FAM.idx){ k=(k+1+Math.floor(Math.random()*(n-1)))%n; }
+  FAM.idx=k; /* ordre aleatoire, jamais deux fois la meme de suite */
   var p=FAM.photos[FAM.idx], box=$("photos");
   fetchMedia(p.file,"image/jpeg",function(u){
     if(FAM.mode!=="photos"){ return; }
