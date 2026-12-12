@@ -176,6 +176,29 @@
   @-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(-3px)}50%{-webkit-transform:translateY(4px)}} @keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
   @-webkit-keyframes shake{0%,90%,100%{-webkit-transform:none}93%{-webkit-transform:translateX(-4px) rotate(-4deg)}96%{-webkit-transform:translateX(4px) rotate(4deg)}} @keyframes shake{0%,90%,100%{transform:none}93%{transform:translateX(-4px) rotate(-4deg)}96%{transform:translateX(4px) rotate(4deg)}}
   .hello .g{color:inherit;padding:0}
+  .wxphrase{font-size:21px;margin:8px 0 4px;color:#334155;font-weight:600}
+  body.night .wxphrase{color:#dbe4ff}
+  #avent{display:none;margin:-4px 0 12px}
+  .avt{font-size:17px;font-weight:700;color:#b91c1c;margin-bottom:6px}
+  .avg{display:flex;flex-wrap:wrap}
+  .avg span{width:calc(8.333% - 4px);margin:2px;text-align:center;font-size:15px;line-height:26px;border-radius:6px;background:#fee2e2;color:#991b1b}
+  .avg span.op{background:#fef3c7}
+  .avg span.td{background:#dc2626;color:#fff;font-weight:800;box-shadow:0 0 10px rgba(220,38,38,.6)}
+  body.night .avg span{background:#3b1d24;color:#fecaca} body.night .avg span.op{background:#3a3220}
+  .fullmoon{width:100%;margin-top:8px;padding:8px 12px;border-radius:12px;background:#fef9c3;color:#713f12;font-weight:700;font-size:19px}
+  body.night .fullmoon{background:#3a3520;color:#fde68a}
+  #bedclock{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:70;text-align:center;padding-top:22vh}
+  #bedclock .bt{font-size:180px;font-weight:300;color:#5b6475;line-height:1}
+  #bedclock .bd{font-size:34px;color:#3d4452;margin-top:18px;text-transform:capitalize}
+  #festive{position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;overflow:hidden;background:#0b1530;background:radial-gradient(circle at 50% 40%,#1e3a8a,#0b1530 70%)}
+  #festive .ft{position:absolute;top:30%;left:0;right:0;text-align:center;color:#fde68a;font-family:"Great Vibes",cursive;font-size:110px;line-height:1.1;text-shadow:0 0 30px rgba(253,230,138,.6)}
+  #festive .ft span{font-size:56px;color:#fff}
+  #festive i{position:absolute;top:-60px;font-style:normal;-webkit-animation:fall linear infinite;animation:fall linear infinite}
+  .famwx{margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:8px}
+  .fwt{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;margin-bottom:4px}
+  .fwr{display:flex;align-items:center;font-size:19px;padding:3px 0}
+  .fwi{width:34px} .fwv{margin-left:auto;font-weight:700} .fwv small{font-weight:400;opacity:.7}
+  body.night .famwx{border-top-color:#2a3350}
 </style>
 </head>
 <body>
@@ -206,13 +229,16 @@
     <section class="card w50">
       <h2>&#127788;&#65039; M&eacute;t&eacute;o &agrave; Savigny <span id="alertSlot"></span></h2>
       <div id="wxnow" class="wx-now"><div class="wx-desc">Chargement&hellip;</div></div>
+      <div class="wxphrase" id="wxphrase"></div>
       <div class="wx-meta" id="wxmeta"></div>
       <div class="aprem" id="aprem" style="display:none"></div>
+      <div class="famwx" id="famwx"></div>
       <div class="fcs" id="forecast"></div>
     </section>
 
     <section class="card w50">
       <h2>&#127881; F&ecirc;tes &amp; anniversaires &agrave; venir</h2>
+      <div id="avent"></div>
       <div id="fetes"></div>
     </section>
 
@@ -323,7 +349,16 @@ function renderSaint(d){
   var key=pad(d.getMonth()+1)+pad(d.getDate()), f=fetesFamille(key);
   $("saint").innerHTML=f.length?'<span class="ffete">&#127799; Bonne f&ecirc;te <b>'+esc(f.join(" et "))+'</b> !</span>':"Saint du jour : <b>"+(SAINTS[key]||"—")+"</b>";
 }
+function renderAvent(d){
+  var el=$("avent"); if(!el){ return; }
+  if(d.getMonth()!==11 || d.getDate()>24){ el.innerHTML=""; el.style.display="none"; return; }
+  var h='<div class="avt">Calendrier de l\'Avent &middot; No&euml;l dans '+(25-d.getDate())+' jour'+(25-d.getDate()>1?'s':'')+'</div><div class="avg">';
+  for(var i=1;i<=24;i++){ var c=i<d.getDate()?"op":(i===d.getDate()?"td":"cl");
+    h+='<span class="'+c+'">'+(i<d.getDate()?"&#11088;":(i===24?"&#127876;":i))+'</span>'; }
+  el.innerHTML=h+'</div>'; el.style.display="block";
+}
 function renderFetes(d){
+  renderAvent(d);
   var all=fetesOf(d.getFullYear()).concat(fetesOf(d.getFullYear()+1)), out=[], i, n;
   for(i=0;i<BDAYS.length;i++){ var b=BDAYS[i];
     all.push(["Anniversaire de "+b.name,"🎂",new Date(d.getFullYear(),b.month-1,b.day)]);
@@ -357,13 +392,21 @@ function moonPos(t){ /* longitude ecliptique et declinaison, ~1 degre */
   var dec=Math.asin(Math.sin(lat*R)*Math.cos(eps*R)+Math.cos(lat*R)*Math.sin(eps*R)*Math.sin(lon*R))/R;
   return [lon,dec];
 }
+function fullMoonNote(d){ /* jours avant la prochaine pleine lune (calcul approche) */
+  var lp=29.530588, ref=new Date(d.getFullYear(),d.getMonth(),d.getDate(),21).getTime()/1000;
+  var phase=((ref-592500)/86400%lp)/lp; if(phase<0){ phase+=1; }
+  var dd=((0.5-phase+1)%1)*lp;
+  if(dd<0.5||dd>lp-0.5){ return '<div class="fullmoon">&#127765; Ce soir, pleine lune ! Levez les yeux au ciel.</div>'; }
+  if(dd<1.5){ return '<div class="fullmoon">&#127765; Demain soir, pleine lune.</div>'; }
+  return "";
+}
 function renderMoon(d){
   var mp=moonPhase(d), t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime();
   var p=moonPos(t), p2=moonPos(t+86400000);
   var montante=p2[1]>p[1];
   var sid=(p[0]-24.2+360)%360, idx=Math.floor(sid/30);
   var org=["Fruit","Racine","Fleur","Feuille"][idx%4];
-  $("moon").innerHTML='<div class="mi">'+mp[1]+'</div><div class="mt"><b>'+mp[0]+'</b><span>Lune '+(montante?"montante":"descendante")+'</span></div>';
+  $("moon").innerHTML='<div class="mi">'+mp[1]+'</div><div class="mt"><b>'+mp[0]+'</b><span>Lune '+(montante?"montante":"descendante")+'</span></div>'+fullMoonNote(d);
   $("tip").innerHTML='<b>Jour '+org.toLowerCase()+'s</b> : '+ORGANES[org]+'.<br>'+
     (montante?"Lune montante : greffes, semis et récoltes de fruits.":"Lune descendante : plantations, taille et travail du sol.")+
     '<br><b>Ce mois-ci</b> : '+TRAVAUX[d.getMonth()];
@@ -438,6 +481,31 @@ function renderAprem(j){
   $("aprem").innerHTML="<b>Cet après-midi</b> : "+r+", "+w+".";
   $("aprem").style.display="block";
 }
+/* Meteo chez les enfants (data/meteo_famille.json, ecrit par le robot) */
+function loadFamWx(){
+  var x=new XMLHttpRequest(); x.open("GET",bust("data/meteo_famille.json"),true);
+  x.onload=function(){ if(x.status!==200){ return; } try{ var j=JSON.parse(x.responseText), h='<div class="fwt">Chez les enfants</div>';
+    for(var i=0;i<j.places.length;i++){ var p=j.places[i], w=wmo(p.code);
+      h+='<div class="fwr"><span class="fwi">'+w[1]+'</span><b>'+esc(p.who)+'</b>&nbsp;&middot; '+esc(p.town)+'<span class="fwv">'+Math.round(p.temp)+'&deg; <small>('+Math.round(p.min)+'&deg;/'+Math.round(p.max)+'&deg;)</small></span></div>'; }
+    $("famwx").innerHTML=h; }catch(e){} };
+  x.send();
+}
+/* Phrase du jour selon la meteo */
+function wxPhrase(c,D){
+  var wc=c.weather_code, mn=D.temperature_2m_min[0], mx=D.temperature_2m_max[0], pr=D.precipitation_probability_max?D.precipitation_probability_max[0]:0,
+      wind=D.wind_speed_10m_max?D.wind_speed_10m_max[0]:0, h=new Date().getHours();
+  if(wc>=95){ return "&#9889; Temps orageux : on reste bien au chaud."; }
+  if((wc>=71&&wc<=77)||wc===85||wc===86){ return "&#10052;&#65039; Il neige ! Prudence dehors, et un bon chocolat chaud."; }
+  if(mn<=0 && h<12){ return "&#129482; Attention au verglas ce matin, on prend son temps."; }
+  if(wind>=50){ return "&#127788;&#65039; Gros coup de vent : on rentre ce qui peut s'envoler."; }
+  if(mx>=30){ return "&#129397; Grosse chaleur : volets mi-clos et on boit beaucoup d'eau."; }
+  if(pr>=70){ return "&#9748; Journ&eacute;e cocooning, il va pleuvoir."; }
+  if(wc<=1 && mx>=15){ return "&#127774; Belle journ&eacute;e pour une promenade ou le jardin !"; }
+  if(wc<=1){ return "&#9728;&#65039; Un beau soleil, m&ecirc;me s'il fait frais : petite balade bien couverts ?"; }
+  if(wc===45||wc===48){ return "&#127787;&#65039; Brouillard : prudence sur la route."; }
+  if(pr>=40){ return "&#127746; Gardez un parapluie &agrave; port&eacute;e de main."; }
+  return "&#127780;&#65039; Temps calme, une journ&eacute;e tranquille.";
+}
 function renderWeather(j){
   var c=j.current, D=j.daily;
   var w=wmo(c.weather_code);
@@ -451,6 +519,7 @@ function renderWeather(j){
   $("sun").innerHTML="☀️ Lever "+hm(D.sunrise[0])+" · Coucher "+hm(D.sunset[0]);
   SUN={rise:new Date(D.sunrise[0]).getTime(), set:new Date(D.sunset[0]).getTime()}; skyTint();
   renderAprem(j);
+  $("wxphrase").innerHTML=wxPhrase(c,D);
   var mn=D.temperature_2m_min[0], mx=D.temperature_2m_max[0], b="";
   if(mn<=0){ b='<span class="badge frost">❄️ Gel ('+Math.round(mn)+'°)</span>'; }
   else if(mn<=3){ b='<span class="badge frost">Risque de gel</span>'; }
@@ -772,8 +841,38 @@ function confetti(){
   box.innerHTML=h; if(!$("decor")){ document.body.appendChild(box); }
 })();
 
+/* Horloge de chevet : de 23h a 6h, ecran noir et grande heure douce. Un toucher l'ecarte 2 min. */
+var BED={el:null, until:0};
+function bedTick(){
+  var d=new Date(), h=d.getHours(), on=(h>=23||h<6) && new Date().getTime()>BED.until;
+  if(!BED.el){ BED.el=document.createElement("div"); BED.el.id="bedclock"; document.body.appendChild(BED.el);
+    BED.el.addEventListener("click",function(){ BED.until=new Date().getTime()+120000; bedTick(); },false); }
+  BED.el.style.display=on?"block":"none";
+  if(on){ BED.el.innerHTML='<div class="bt">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</div><div class="bd">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+'</div>'; }
+}
+bedTick(); setInterval(bedTick,15000);
+
+/* Grand ecran anime le 25 decembre et le 1er janvier (une fois par jour, a partir de 7h) */
+function festive(){
+  var d=new Date(), m=d.getMonth(), da=d.getDate(), k, txt, ic;
+  if(d.getHours()<7){ return; }
+  if(m===11&&da===25){ k="noel"; txt="Joyeux No&euml;l"; ic=["&#127876;","&#127873;","&#11088;","&#10052;&#65039;","&#128276;"]; }
+  else if(m===0&&da===1){ k="an"; txt="Bonne ann&eacute;e "+d.getFullYear(); ic=["&#127878;","&#127881;","&#129346;","&#10024;","&#127879;"]; }
+  else { return; }
+  var key=k+d.getFullYear(); if(localStorage.getItem("festive")===key){ return; }
+  try{ localStorage.setItem("festive",key); }catch(e){}
+  var o=document.createElement("div"); o.id="festive"; var h='<div class="ft">'+txt+'<br><span>Annette et Dominique</span></div>';
+  for(var i=0;i<26;i++){ var dur=3+Math.random()*4;
+    h+='<i style="left:'+Math.round(Math.random()*96)+'%;font-size:'+(26+Math.round(Math.random()*30))+'px;-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;-webkit-animation-delay:'+(-Math.random()*dur)+'s;animation-delay:'+(-Math.random()*dur)+'s">'+ic[i%ic.length]+'</i>'; }
+  o.innerHTML=h; document.body.appendChild(o);
+  function close(){ if(o.parentNode){ o.parentNode.removeChild(o); } }
+  o.addEventListener("click",close,false); setTimeout(close,20000);
+}
+festive(); setInterval(festive,60000);
+
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
+loadFamWx(); setInterval(loadFamWx,30*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
 loadFamily(); setInterval(loadFamily,3*60*1000);
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */

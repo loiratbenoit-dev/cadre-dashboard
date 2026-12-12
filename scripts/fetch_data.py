@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -49,6 +50,34 @@ def meteo():
     j = json.loads(get(url))
     assert "current" in j and "daily" in j
     save("meteo.json", j)
+
+
+# Meteo chez les enfants : (qui, commune, departement pour lever l'ambiguite)
+FAMILLE = [("Benoit et Sophie", "Azay-le-Rideau", "Indre-et-Loire"),
+           ("Natacha et Richard", "Saint-Calais", "Sarthe"),
+           ("Mickael", "Bouffry", "Loir-et-Cher")]
+
+
+def meteo_famille():
+    out = []
+    for who, town, dep in FAMILLE:
+        g = json.loads(get("https://geocoding-api.open-meteo.com/v1/search?name=%s&count=10&language=fr&countryCode=FR"
+                           % urllib.parse.quote(town)))
+        res = g.get("results") or []
+        res = [r for r in res if dep.lower() in (r.get("admin2") or "").lower()] or res
+        if not res:
+            print("commune introuvable :", town)
+            continue
+        r = res[0]
+        print("%s -> %s (%s) %.3f,%.3f" % (town, r.get("name"), r.get("admin2"), r["latitude"], r["longitude"]))
+        w = json.loads(get("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
+                           "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min"
+                           "&timezone=Europe%%2FParis&forecast_days=1" % (r["latitude"], r["longitude"])))
+        out.append({"who": who, "town": r.get("name") or town, "temp": w["current"]["temperature_2m"],
+                    "code": w["current"]["weather_code"], "min": w["daily"]["temperature_2m_min"][0],
+                    "max": w["daily"]["temperature_2m_max"][0]})
+    assert out
+    save("meteo_famille.json", {"places": out})
 
 
 def news():
@@ -93,7 +122,7 @@ def news():
 def main():
     os.makedirs(DATA, exist_ok=True)
     failed = []
-    for fn in (meteo, news):
+    for fn in (meteo, meteo_famille, news):
         try:
             fn()
         except Exception as e:  # une source en panne ne bloque pas les autres
