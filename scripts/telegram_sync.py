@@ -75,7 +75,11 @@ def download(token, file_id):
 def to_mp3(data):
     import subprocess
     import tempfile
+    import shutil
     try:
+        if not shutil.which("ffmpeg"):  # installe seulement quand un vocal arrive
+            subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg",
+                           shell=True, check=True, timeout=300)
         with tempfile.TemporaryDirectory() as d:
             src, dst = os.path.join(d, "in"), os.path.join(d, "out.mp3")
             with open(src, "wb") as f:
