@@ -1,11 +1,16 @@
 {
- "updated": "2026-12-12T17:32:16.081205Z",
+ "updated": "2026-12-12T17:40:23.528773Z",
  "source": "franceinfo",
  "items": [
   {
    "title": "Le ministère de l'Economie de nouveau victime d'une cyberattaque, cette fois à la direction générale du Trésor",
    "when": "samedi 12 décembre à 18h31",
    "link": "https://www.franceinfo.fr/internet/securite-sur-internet/cyberattaques/le-ministere-de-l-economie-de-nouveau-victime-d-une-cyberattaque-cette-fois-a-la-direction-generale-du-tresor_8326923.html#xtor=RSS-3-[lestitres]"
+  },
+  {
+   "title": "\"Si on s'arrête maintenant, on n'a rien gagné\" : après trois mois de mobilisation, des lycéens déterminés à poursuivre la lutte",
+   "when": "samedi 12 décembre à 18h17",
+   "link": "https://www.franceinfo.fr/societe/education/blocage-des-lycees/reportage-si-on-s-arrete-maintenant-on-n-a-rien-gagne-apres-trois-mois-de-mobilisation-des-lyceens-determines-a-poursuivre-la-lutte_8326881.html#xtor=RSS-3-[lestitres]"
   },
   {
    "title": "Les photos et vidéos impressionnantes de l'explosion meurtrière dans une usine d'armement en Serbie",
@@ -16,11 +21,6 @@
    "title": "Des manifestations organisées pour \"débrancher CNews\" dans plusieurs villes de France samedi",
    "when": "samedi 12 décembre à 18h01",
    "link": "https://www.franceinfo.fr/economie/medias/des-manifestations-organisees-pour-debrancher-cnews-dans-plusieurs-villes-de-france-samedi_8326710.html#xtor=RSS-3-[lestitres]"
-  },
-  {
-   "title": "\"Ça peut donner une forme de mauvaise conscience\" : le résultat du vote des Ecologistes sur l'alliance avec Jean-Luc Mélenchon attendu dimanche matin, en pleine nouvelle polémique visant LFI",
-   "when": "samedi 12 décembre à 17h41",
-   "link": "https://www.franceinfo.fr/elections/ca-peut-donner-une-forme-de-mauvaise-conscience-les-adherents-des-ecologistes-votent-sur-l-alliance-avec-jean-luc-melenchon-alors-qu-une-nouvelle-polemique-touche-lfi_8326704.html#xtor=RSS-3-[lestitres]"
   }
  ]
 }
