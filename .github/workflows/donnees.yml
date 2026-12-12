@@ -1,0 +1,25 @@
+name: Mise a jour des donnees
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/donnees.yml", "scripts/fetch_data.py"]
+permissions:
+  contents: write
+concurrency:
+  group: donnees
+  cancel-in-progress: false
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperer meteo, presse, loto
+        run: python3 scripts/fetch_data.py
+      - name: Enregistrer
+        run: |
+          git config user.name "donnees-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          git diff --cached --quiet || (git commit -m "donnees: mise a jour" && git pull --rebase && git push)
