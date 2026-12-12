@@ -97,6 +97,11 @@ def main():
         except Exception:
             print("Index illisible (code change ?) : on repart de zero.")
 
+    me = api(token, "getMe")
+    hook = api(token, "getWebhookInfo")
+    print("robot @%s, lit tous les messages du groupe : %s, webhook : %s, en attente : %s" % (
+        me.get("username"), me.get("can_read_all_group_messages"), bool(hook.get("url")),
+        hook.get("pending_update_count")))
     updates = api(token, "getUpdates", offset=state["offset"], timeout=0,
                   allowed_updates=json.dumps(["message"]))
     changed = False
