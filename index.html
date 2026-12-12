@@ -540,15 +540,20 @@ function audioCtx(){ var C=window.AudioContext||window.webkitAudioContext; if(!C
   if(ACTX.state==="suspended" && ACTX.resume){ try{ ACTX.resume(); }catch(e){} }
   return ACTX; }
 document.addEventListener("touchstart",audioCtx,false); document.addEventListener("click",audioCtx,false);
+/* Chant d'oiseau synthetise : petites glissades rapides vers l'aigu, en deux phrases. */
+function chirp(c,st,f1,f2,dur,vol){
+  var o=c.createOscillator(), g=c.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(f1,st); o.frequency.exponentialRampToValueAtTime(f2,st+dur);
+  g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(vol,st+dur*0.3); g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+  o.connect(g); g.connect(c.destination); o.start(st); o.stop(st+dur+0.02);
+}
 function chime(){
   var c=audioCtx(); if(!c){ return; }
-  var notes=[[880,0],[1175,0.22],[1568,0.44]], t0=c.currentTime+0.05;
-  for(var i=0;i<notes.length;i++){
-    var o=c.createOscillator(), g=c.createGain(), st=t0+notes[i][1];
-    o.type="sine"; o.frequency.value=notes[i][0];
-    g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(0.5,st+0.02); g.gain.exponentialRampToValueAtTime(0.0001,st+0.9);
-    o.connect(g); g.connect(c.destination); o.start(st); o.stop(st+1);
-  }
+  var t=c.currentTime+0.05, i;
+  for(i=0;i<5;i++){ chirp(c,t+i*0.11,2600,4800,0.08,0.45); }          /* trille */
+  t+=0.75; chirp(c,t,4200,2400,0.22,0.5);                             /* descente */
+  t+=0.35; for(i=0;i<3;i++){ chirp(c,t+i*0.16,3000,5200,0.11,0.45); } /* reprise */
+  t+=0.6; chirp(c,t,5000,3400,0.18,0.4);
 }
 function checkNew(ms){
   var seen=null, ids=[], fresh=false, i, h=new Date().getHours();
