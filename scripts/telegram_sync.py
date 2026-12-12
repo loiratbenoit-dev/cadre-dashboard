@@ -142,6 +142,19 @@ def main():
         if text.startswith("/"):
             continue
 
+        # "#cadre" dans la legende : la photo va seulement au diaporama, pas dans les messages.
+        # Pour un album, seule la 1re photo porte la legende : on retient son media_group_id.
+        groups = state.setdefault("frame_groups", [])
+        mg = m.get("media_group_id")
+        only_frame = bool(re.search(r"#cadre\b", text, re.I))
+        if only_frame and mg and mg not in groups:
+            groups.append(mg)
+            del groups[:-20]
+        if mg and mg in groups:
+            only_frame = True
+        text = re.sub(r"\s*#cadre\b", "", text, flags=re.I).strip()
+        item["text"] = text
+
         media = None
         if m.get("photo"):
             # Taille <= 1280 px : la tablette (Android 5, peu de memoire) ferme Chrome sinon.
@@ -172,6 +185,9 @@ def main():
         elif text:
             item["type"] = "text"
         else:
+            continue
+        if only_frame and item.get("type") == "photo":
+            changed = True
             continue
         index["messages"].append(item)
         changed = True
