@@ -213,6 +213,19 @@
   .gt img{width:100%;height:100%;object-fit:cover;display:block}
   .gt span{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;color:#fff;font-size:20px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
   .gnav{display:flex;justify-content:space-between;margin-top:12px}
+  .rgrid{display:flex;flex-wrap:wrap;margin:0 -10px 6px}
+  .rcol{width:calc(50% - 20px);margin:0 10px}
+  .rlab{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;margin-bottom:6px}
+  .rmatch{font-size:34px;line-height:1.15}
+  .rwhen{font-size:19px;color:#4b5563;margin-top:4px}
+  .rcd{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:999px;background:#1d4ed8;color:#fff;font-weight:800;font-size:20px}
+  .rp{display:flex;justify-content:space-between;font-size:20px;padding:5px 0;border-bottom:1px dashed #e5e7eb}
+  .rnone{font-size:18px;color:#6b7280}
+  .rr{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:8px 12px;border-radius:12px;margin-bottom:6px;background:#f3f4f6}
+  .rr.win{background:#dcfce7} .rr.loss{background:#fee2e2} .rr small{color:#6b7280;font-size:15px}
+  .rsub{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;margin:14px 0 4px;border-top:1px solid #eef1f6;padding-top:12px}
+  body.night .rwhen,body.night .rnone{color:#aab2c8} body.night .rr{background:#1c2438} body.night .rr.win{background:#14352a} body.night .rr.loss{background:#3b1d24}
+  body.night .rp{border-bottom-color:#2a3350} body.night .rsub{border-top-color:#2a3350}
 </style>
 </head>
 <body>
@@ -268,8 +281,13 @@
       <div class="row"><div class="ic">&#128138;</div><div class="tx">Pharmacie de garde<small>Appelez le <b>32 37</b></small></div></div>
     </section>
 
-    <section class="card w100 news">
-      <h2>&#128240; Actualit&eacute;s <span id="newsSrc" style="text-transform:none;letter-spacing:0"></span></h2>
+    <section class="card w100 rugby">
+      <h2>&#127945; XV de France</h2>
+      <div class="rgrid">
+        <div class="rcol" id="rnext"><div class="wx-desc">Chargement&hellip;</div></div>
+        <div class="rcol" id="rres"></div>
+      </div>
+      <div class="rsub">Actualit&eacute;s <span id="newsSrc" style="text-transform:none;letter-spacing:0"></span></div>
       <div id="news"><div class="wx-desc">Chargement&hellip;</div></div>
     </section>
 
@@ -558,13 +576,48 @@ function loadNews(){
   getJSON(bust("data/news.json"),function(j){
     var it=j.items||[], h="", i;
     for(i=0;i<it.length && i<4;i++){
-      var inner='<div class="ic">🗞️</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
+      var inner='<div class="ic">🏉</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
       var safe=/^https?:\/\//.test(it[i].link||"");
       h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
     }
     if(j.source){ $("newsSrc").innerHTML="&middot; "+esc(j.source); }
     $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>';
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
+}
+/* --------- Rugby : prochain match, resultats, pronostics de la famille (/prono 27-18) --------- */
+var RUGBY=null;
+function loadRugby(){ getJSON(bust("data/rugby.json"),function(j){ RUGBY=j; renderRugby(); },function(){}); }
+function mDate(k){ var a=k.split("T"), d=a[0].split("-"), t=(a[1]||"00:00").split(":"); return new Date(+d[0],(+d[1])-1,+d[2],+t[0],+t[1]); }
+function advOf(m){ return m.home==="France"?m.away:m.home; }
+function pts(p,m){ /* 1 pt bon vainqueur, +1 ecart a 5 pres, +3 score exact */
+  var fr=m.home==="France"?m.hs:m.as, ad=m.home==="France"?m.as:m.hs, w=fr>ad?1:(fr<ad?-1:0), pw=p.fr>p.adv?1:(p.fr<p.adv?-1:0), n=0;
+  if(w===pw){ n+=1; if(Math.abs((fr-ad)-(p.fr-p.adv))<=5){ n+=1; } if(fr===p.fr&&ad===p.adv){ n+=3; } }
+  return n; }
+function renderRugby(){
+  if(!RUGBY){ return; }
+  var pr=FAM.pronos||{}, h="", i, now=new Date();
+  var nx=(RUGBY.next||[])[0];
+  if(nx){
+    var d=mDate(nx.kickoff), days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+    var cd=(now>=d?"&#128308; En cours !":(days===0?"Aujourd'hui":(days===1?"Demain":"Dans "+days+" jours")));
+    h+='<div class="rlab">Prochain match &middot; '+esc(nx.comp||"")+'</div><div class="rmatch"><b>'+esc(nx.home)+'</b> &ndash; <b>'+esc(nx.away)+'</b></div>'+
+       '<div class="rwhen">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' &agrave; '+d.getHours()+'h'+pad(d.getMinutes())+(nx.venue?' &middot; '+esc(nx.venue):'')+'</div><div class="rcd">'+cd+'</div>';
+    var pl=pr[nx.key]||{}, ph="";
+    for(var u in pl){ var p=pl[u]; ph+='<div class="rp"><span>'+esc(p.name)+'</span><b>France '+p.fr+' &ndash; '+p.adv+'</b></div>'; }
+    h+='<div class="rlab" style="margin-top:12px">Pronostics de la famille</div>'+(ph||'<div class="rnone">Aucun pour l\'instant : envoyez <b>/prono 27-18</b> dans Telegram (score de la France d\'abord).</div>');
+  }else{ h+='<div class="rlab">Prochain match</div><div class="rnone">Le prochain match du XV de France sera affich&eacute; d&egrave;s qu\'il sera annonc&eacute;.</div>'; }
+  $("rnext").innerHTML=h;
+  var r=RUGBY.results||[], rh='<div class="rlab">Derniers r&eacute;sultats</div>', board={};
+  for(i=0;i<r.length && i<3;i++){ var m=r[i], fr=m.home==="France"?m.hs:m.as, ad=m.home==="France"?m.as:m.hs, md=mDate(m.kickoff);
+    rh+='<div class="rr '+(fr>ad?"win":(fr<ad?"loss":"draw"))+'"><span class="rt">'+esc(m.home)+' '+m.hs+' &ndash; '+m.as+' '+esc(m.away)+'</span><small>'+md.getDate()+' '+MOIS[md.getMonth()]+' '+md.getFullYear()+'</small></div>'; }
+  if(!r.length){ rh+='<div class="rnone">Pas encore de r&eacute;sultat.</div>'; }
+  var all=RUGBY.all||[];
+  for(i=0;i<all.length;i++){ var mm=all[i]; if(!mm.done||!pr[mm.key]){ continue; }
+    for(var uu in pr[mm.key]){ var pp=pr[mm.key][uu]; if(!board[uu]){ board[uu]={name:pp.name,p:0}; } board[uu].p+=pts(pp,mm); } }
+  var bl=[]; for(var b in board){ bl.push(board[b]); } bl.sort(function(a,b){ return b.p-a.p; });
+  if(bl.length){ rh+='<div class="rlab" style="margin-top:12px">Classement des pronostics</div>';
+    for(i=0;i<bl.length && i<5;i++){ rh+='<div class="rp"><span>'+(i===0?"&#127942; ":(i+1)+". ")+esc(bl[i].name)+'</span><b>'+bl[i].p+' pt'+(bl[i].p>1?'s':'')+'</b></div>'; } }
+  $("rres").innerHTML=rh;
 }
 /* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
 var FAM={key:null, photos:[], idx:0, mode:"dash", lastTouch:0, modeSince:new Date().getTime()};
@@ -636,7 +689,7 @@ function renderFamily(ix){
   /* 24 h glissantes : un message de 23h reste visible le lendemain, marque "Hier" */
   for(i=0;i<(ix.messages||[]).length;i++){ var mm=ix.messages[i], ts=msgTime(mm);
     if(ts>=lim){ var cm={}; for(var k0 in mm){ cm[k0]=mm[k0]; } cm.ts=ts; if(mm.date!==t){ cm.time="Hier "+mm.time; } ms.push(cm); } }
-  FAM.recent=ms;
+  FAM.recent=ms; FAM.pronos=ix.pronos||{}; renderRugby();
   checkNew(ms);
   ms.reverse();
   /* Regroupe les photos envoyees d'un coup par la meme personne (meme minute) en une seule carte */
@@ -923,6 +976,7 @@ tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadFamWx(); setInterval(loadFamWx,30*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
+loadRugby(); setInterval(loadRugby,30*60*1000); setInterval(renderRugby,60000);
 loadFamily(); setInterval(loadFamily,3*60*1000);
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
 setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()===0){location.reload();}},60000);

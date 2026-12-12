@@ -81,9 +81,10 @@ def meteo_famille():
 
 
 def news():
-    # Actualites nationales : franceinfo (flux officiel), sinon Google Actualites France.
-    sources = ["https://www.francetvinfo.fr/titres.rss",
-               "https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr"]
+    # Actualites du XV de France (choix Benoit 12/12) : Google Actualites, sinon L'Equipe Rugby, sinon Rugbyrama.
+    sources = ["https://news.google.com/rss/search?q=%22XV+de+France%22+rugby&hl=fr&gl=FR&ceid=FR:fr",
+               "https://dwh.lequipe.fr/api/edito/rss?path=/Rugby/",
+               "https://www.rugbyrama.fr/rss.xml"]
     last = None
     for url in sources:
         try:
@@ -109,7 +110,7 @@ def news():
             items.sort(key=lambda x: -x["ts"])
             items = [{"title": x["title"], "when": x["when"], "link": x["link"]} for x in items[:4]]
             assert items, "aucun titre"
-            src = "franceinfo" if "francetvinfo" in url else "Google Actualités"
+            src = "Google Actualités" if "google" in url else ("L'Équipe" if "lequipe" in url else "Rugbyrama")
             save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
                                "source": src, "items": items})
             return
@@ -119,10 +120,68 @@ def news():
     raise last
 
 
+# Matchs du XV de France connus a l'avance (calendrier officiel du Tournoi 2027, heures de Paris).
+# Les resultats et les autres matchs sont completes automatiquement depuis ESPN.
+FIXTURES = [
+    ("2027-02-06T17:40", "France", "Pays de Galles", "Stade de France", "Tournoi des 6 Nations"),
+    ("2027-02-14T16:10", "Angleterre", "France", "Twickenham, Londres", "Tournoi des 6 Nations"),
+    ("2027-02-21T16:10", "France", "Écosse", "Stade de France", "Tournoi des 6 Nations"),
+    ("2027-03-06T15:10", "Italie", "France", "Stade olympique, Rome", "Tournoi des 6 Nations"),
+    ("2027-03-13T21:10", "Irlande", "France", "Aviva Stadium, Dublin", "Tournoi des 6 Nations"),
+]
+FR_TEAMS = {"England": "Angleterre", "Wales": "Pays de Galles", "Scotland": "Écosse", "Ireland": "Irlande",
+            "Italy": "Italie", "New Zealand": "Nouvelle-Zélande", "South Africa": "Afrique du Sud",
+            "Australia": "Australie", "Argentina": "Argentine", "Japan": "Japon", "Fiji": "Fidji",
+            "Georgia": "Géorgie", "United States": "États-Unis", "USA": "États-Unis", "Chile": "Chili",
+            "Romania": "Roumanie", "Spain": "Espagne", "Canada": "Canada", "Samoa": "Samoa", "Tonga": "Tonga",
+            "Uruguay": "Uruguay", "Portugal": "Portugal", "France": "France", "Namibia": "Namibie"}
+ESPN_LEAGUES = {"180659": "Tournoi des 6 Nations", "289234": "Match international", "164205": "Coupe du monde"}
+
+
+def rugby():
+    paris = dt.timezone(dt.timedelta(hours=1))
+    now = dt.datetime.now(paris)
+    matches = {}
+    for when, home, away, venue, comp in FIXTURES:
+        matches[when[:10]] = {"key": when[:10], "kickoff": when, "home": home, "away": away, "venue": venue,
+                              "comp": comp, "done": False}
+    year = now.year
+    for lg, comp in ESPN_LEAGUES.items():
+        for q in ("", "?dates=%d" % (year - 1), "?dates=%d" % year, "?dates=%d" % (year + 1)):
+            try:
+                j = json.loads(get("https://site.api.espn.com/apis/site/v2/sports/rugby/%s/scoreboard%s" % (lg, q)))
+            except Exception as e:
+                print("espn KO", lg, q, repr(e))
+                continue
+            for ev in j.get("events", []):
+                c = ev["competitions"][0]
+                teams = {x.get("homeAway"): x for x in c.get("competitors", [])}
+                names = [x["team"]["displayName"] for x in c.get("competitors", [])]
+                if "France" not in names or len(teams) < 2:
+                    continue
+                k = dt.datetime.strptime(ev["date"][:16], "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc).astimezone(paris)
+                h, a = teams["home"], teams["away"]
+                st = c.get("status", ev.get("status", {})).get("type", {})
+                m = matches.get(k.strftime("%Y-%m-%d"), {})
+                m.update({"key": k.strftime("%Y-%m-%d"), "kickoff": k.strftime("%Y-%m-%dT%H:%M"),
+                          "home": FR_TEAMS.get(h["team"]["displayName"], h["team"]["displayName"]),
+                          "away": FR_TEAMS.get(a["team"]["displayName"], a["team"]["displayName"]),
+                          "venue": m.get("venue") or (c.get("venue") or {}).get("fullName", ""),
+                          "comp": m.get("comp") or comp, "done": bool(st.get("completed"))})
+                if st.get("completed"):
+                    m["hs"], m["as"] = int(h.get("score") or 0), int(a.get("score") or 0)
+                matches[m["key"]] = m
+    allm = sorted(matches.values(), key=lambda x: x["kickoff"])
+    nowk = now.strftime("%Y-%m-%dT%H:%M")
+    results = [m for m in allm if m.get("done")][-4:]
+    upcoming = [m for m in allm if not m.get("done") and m["kickoff"] >= (now - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")][:3]
+    save("rugby.json", {"updated": nowk, "next": upcoming, "results": results[::-1], "all": allm[-30:]})
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     failed = []
-    for fn in (meteo, meteo_famille, news):
+    for fn in (meteo, meteo_famille, news, rugby):
         try:
             fn()
         except Exception as e:  # une source en panne ne bloque pas les autres

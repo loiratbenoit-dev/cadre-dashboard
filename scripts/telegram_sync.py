@@ -118,6 +118,20 @@ def is_member(token, state, uid):
     return False
 
 
+def next_match(when):
+    """Prochain match du XV de France pas encore commence (data/rugby.json ecrit par fetch_data.py)."""
+    try:
+        with open(os.path.join(ROOT, "data", "rugby.json"), encoding="utf-8") as f:
+            r = json.load(f)
+    except Exception:
+        return None
+    k = when.strftime("%Y-%m-%dT%H:%M")
+    for mt in r.get("all", []):
+        if not mt.get("done") and mt["kickoff"] > k:
+            return mt
+    return None
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -197,6 +211,21 @@ def main():
             changed = True
             if private:
                 say(token, cid, "Anniversaire noté : %s le %02d/%02d." % (name, d, mo))
+            continue
+        mp = re.match(r"^/prono\w*(?:@\w+)?\s+(\d{1,3})\s*[-/a:]\s*(\d{1,3})\s*$", text, re.I)
+        if mp:
+            # Pronostic pour le prochain match du XV de France : score de la France d'abord.
+            nxt = next_match(when)
+            if not nxt:
+                if private:
+                    say(token, cid, "Pas de match du XV de France programmé pour l'instant.")
+                continue
+            uid = str((m.get("from") or {}).get("id"))
+            pr = index.setdefault("pronos", {}).setdefault(nxt["key"], {})
+            pr[uid] = {"name": who, "fr": int(mp.group(1)), "adv": int(mp.group(2))}
+            changed = True
+            adv = nxt["away"] if nxt["home"] == "France" else nxt["home"]
+            say(token, cid, "Pronostic noté pour France - %s : %s à %s." % (adv, mp.group(1), mp.group(2)))
             continue
         if re.match(r"^/suppr", text, re.I):
             rep = (m.get("reply_to_message") or {}).get("message_id")
