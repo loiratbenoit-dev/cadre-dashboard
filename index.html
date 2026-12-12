@@ -131,6 +131,8 @@
   @media(max-width:1000px){.w33,.w40,.w60,.w67{width:calc(50% - 16px)}}
   @media(max-width:680px){.w33,.w40,.w60,.w67,.w100{width:calc(100% - 16px)}.clock .time{font-size:64px}.headright{max-width:100%;text-align:left}}
   .navbtn.refbtn{padding-left:14px;padding-right:14px;margin-left:6px}
+  .hello{position:fixed;top:0;left:0;right:0;z-index:20;background:#eef1f8;box-shadow:0 2px 10px rgba(26,31,54,.08)}
+  body.night .hello{background:#0e1424;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -628,6 +630,10 @@ keepAwake(); setInterval(keepAwake,60000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden){ keepAwake(); } },false);
 document.addEventListener("click",keepAwake,false);
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
+
+/* Bandeau "Bonjour" fige en haut : on decale le contenu de sa hauteur. */
+function padHello(){ var h=document.querySelector(".hello"); if(h){ document.body.style.paddingTop=(h.offsetHeight+10)+"px"; } }
+padHello(); window.addEventListener("resize",padHello,false); window.addEventListener("load",padHello,false); setTimeout(padHello,2000);
 
 /* Defilement automatique lent : pause en haut, descend, pause en bas, remonte.
    Un toucher met en pause 30 s pour laisser la main. */
