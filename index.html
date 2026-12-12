@@ -293,6 +293,29 @@ document.addEventListener("click",goFull,false);
 document.addEventListener("touchend",goFull,false);
 
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
+
+/* Defilement automatique lent : pause en haut, descend, pause en bas, remonte.
+   Un toucher met en pause 60 s pour laisser la main. */
+(function(){
+  var SPEED=0.6, PAUSE_END=12000, PAUSE_TOUCH=60000, STEP_MS=30;
+  var dir=1, holdUntil=new Date().getTime()+PAUSE_END, pos=0;
+  function maxY(){ var d=document.documentElement, b=document.body;
+    return Math.max(d.scrollHeight,b.scrollHeight)-(window.innerHeight||d.clientHeight); }
+  function hold(ms){ holdUntil=new Date().getTime()+ms; }
+  function onTouch(){ hold(PAUSE_TOUCH); }
+  document.addEventListener("touchstart",onTouch,false);
+  document.addEventListener("mousedown",onTouch,false);
+  document.addEventListener("wheel",onTouch,false);
+  setInterval(function(){
+    var now=new Date().getTime(), m=maxY();
+    if(now<holdUntil){ pos=window.pageYOffset||document.documentElement.scrollTop||0; return; }
+    if(m<=2){ return; }
+    pos+=dir*SPEED;
+    if(pos>=m){ pos=m; dir=-1; hold(PAUSE_END); }
+    else if(pos<=0){ pos=0; dir=1; hold(PAUSE_END); }
+    window.scrollTo(0,Math.round(pos));
+  },STEP_MS);
+})();
 </script>
 </body>
 </html>

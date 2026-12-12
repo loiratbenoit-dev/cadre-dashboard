@@ -1,6 +1,6 @@
 /* Service worker : permet a Chrome d'"installer" le dashboard (ouverture plein ecran
    depuis l'icone) et garde une copie pour affichage hors connexion. */
-var CACHE = "dashboard-v1";
+var CACHE = "dashboard-v2";
 self.addEventListener("install", function (e) { self.skipWaiting(); });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", function (e) {
