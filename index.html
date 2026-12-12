@@ -503,13 +503,14 @@ function renderFamily(ix){
           h+='</div>';
           if(m.pics.length>3){ h+='<div class="more">+ '+(m.pics.length-3)+' autres photos dans le diaporama</div>'; }
         }
-        if(m.type==="audio"){ h+='<button class="play" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">&#9654;&#65039; &Eacute;couter</button>'; }
+        if(m.type==="audio"){ var ready=AUDIO[m.file]&&AUDIO[m.file].state==="ready"; h+='<button class="play" id="ab'+m.id+'" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">'+(ready?'&#9654;&#65039; &Eacute;couter':'Chargement&hellip;')+'</button>'; }
         if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">&#9654;&#65039; Voir la vid&eacute;o</button>'; }
         h+='</div>';
       }
       var olds=$("msg").getElementsByTagName("img");
       for(var oi=0;oi<olds.length;oi++){ if(olds[oi].src&&olds[oi].src.indexOf("blob:")===0){ URL.revokeObjectURL(olds[oi].src); } }
       $("msg").innerHTML=h;
+      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="audio"){ prepAudio(ms[i]); } }
       for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
     }
   }
@@ -531,12 +532,26 @@ function loadFamily(){
     },function(why){ showKeyForm(why==="badkey"); famMsgSig=""; });
   },function(){ /* pas encore de messages publies */ });
 }
-var curAudio=null;
+var curAudio=null, AUDIO={};
+/* Le son est dechiffre a l'avance : au toucher, la lecture demarre tout de suite
+   (Chrome refuse de jouer un son lance trop longtemps apres le toucher). */
+function prepAudio(m){
+  if(AUDIO[m.file]){ return; }
+  AUDIO[m.file]={state:"loading"};
+  fetchMedia(m.file,m.mime,function(u){ AUDIO[m.file]={state:"ready",url:u}; var b=$("ab"+m.id); if(b){ b.innerHTML="&#9654;&#65039; &Eacute;couter"; b.disabled=false; } },
+    function(){ AUDIO[m.file]={state:"error"}; var b=$("ab"+m.id); if(b){ b.innerHTML="Vocal illisible"; } });
+}
 function playAudio(file,mime,btn){
-  if(curAudio){ curAudio.pause(); }
-  btn.innerHTML="Chargement&hellip;";
-  fetchMedia(file,mime,function(u){ curAudio=new Audio(u); curAudio.play(); btn.innerHTML="&#9654;&#65039; R&eacute;&eacute;couter"; },
-    function(){ btn.innerHTML="Lecture impossible"; });
+  var a=AUDIO[file];
+  if(!a||a.state!=="ready"){ btn.innerHTML="Chargement&hellip;"; return; }
+  if(curAudio && curAudio.src===a.url && !curAudio.paused){ curAudio.pause(); btn.innerHTML="&#9654;&#65039; Reprendre"; return; }
+  if(curAudio && curAudio.src!==a.url){ curAudio.pause(); }
+  if(!curAudio || curAudio.src!==a.url){ curAudio=new Audio(a.url); }
+  curAudio.onended=function(){ btn.innerHTML="&#9654;&#65039; R&eacute;&eacute;couter"; };
+  curAudio.onerror=function(){ btn.innerHTML="Lecture impossible sur cette tablette"; };
+  btn.innerHTML="&#9208;&#65039; Pause (lecture&hellip;)";
+  var pr=curAudio.play();
+  if(pr&&pr.then){ pr.then(null,function(){ btn.innerHTML="Lecture bloqu&eacute;e, touchez encore"; }); }
 }
 function playVideo(file,mime){
   fetchMedia(file,mime,function(u){

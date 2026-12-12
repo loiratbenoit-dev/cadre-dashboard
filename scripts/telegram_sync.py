@@ -72,6 +72,23 @@ def download(token, file_id):
     return fetch(url, 120)
 
 
+def to_mp3(data):
+    import subprocess
+    import tempfile
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = os.path.join(d, "in"), os.path.join(d, "out.mp3")
+            with open(src, "wb") as f:
+                f.write(data)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-ac", "1",
+                            "-b:a", "64k", dst], check=True, timeout=120)
+            with open(dst, "rb") as f:
+                return f.read()
+    except Exception as e:
+        print("conversion MP3 impossible", repr(e))
+        return None
+
+
 def load_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -171,6 +188,11 @@ def main():
         if media:
             kind, f, mime = media
             data = download(token, f["file_id"])
+            if data is not None and kind == "audio" and "mpeg" not in mime:
+                # Les vocaux Telegram sont en OGG/Opus, mal lu par la tablette : conversion en MP3.
+                mp3 = to_mp3(data)
+                if mp3:
+                    data, mime = mp3, "audio/mpeg"
             if data is None:
                 item["text"] = (text + " (fichier trop lourd pour le cadre)").strip()
                 item["type"] = "text"
