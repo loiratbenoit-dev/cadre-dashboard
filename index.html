@@ -210,23 +210,32 @@ function tick(){
 }
 function hm(iso){var t=new Date(iso);return pad(t.getHours())+"h"+pad(t.getMinutes());}
 
-function loadWeather(){
-  var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+var WX_URL="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
     "&current=temperature_2m,precipitation,wind_speed_10m,weather_code"+
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,wind_speed_10m_max"+
     "&timezone=Europe%2FParis&forecast_days=4";
+/* 1) data/meteo.json : copie mise a jour par GitHub Actions, servie depuis le meme site
+      (evite le certificat Let's Encrypt refuse par Android 5) ; 2) sinon API directe. */
+function getJSON(url,ok,ko){
   var xhr=new XMLHttpRequest();
   try{
     xhr.open("GET",url,true);
     xhr.onreadystatechange=function(){
       if(xhr.readyState!=4){return;}
       if(xhr.status>=200 && xhr.status<300){
-        try{ renderWeather(JSON.parse(xhr.responseText)); }catch(e){ weatherError(); }
-      }else{ weatherError(); }
+        var j=null; try{ j=JSON.parse(xhr.responseText); }catch(e){}
+        if(j){ ok(j); }else{ ko(); }
+      }else{ ko(); }
     };
-    xhr.onerror=function(){ weatherError(); };
     xhr.send();
-  }catch(e){ weatherError(); }
+  }catch(e){ ko(); }
+}
+function loadWeather(){
+  var done=false;
+  function ok(j){ if(done){return;} try{ renderWeather(j); done=true; }catch(e){} }
+  getJSON("data/meteo.json?t="+(new Date().getTime()),
+    function(j){ ok(j); if(!done){ getJSON(WX_URL,ok,weatherError); } },
+    function(){ getJSON(WX_URL,ok,weatherError); });
 }
 function weatherError(){
   $("wxnow").innerHTML='<div class="err">Météo indisponible pour le moment.</div>';
