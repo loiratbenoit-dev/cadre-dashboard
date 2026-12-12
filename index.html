@@ -139,6 +139,11 @@
   .headright .btns{white-space:nowrap}
   @media(max-width:1150px){.clock .time{font-size:54px}.clock .date{font-size:20px}.sun{font-size:16px}.headright{max-width:40%}
     .navbtn{padding:9px 16px;font-size:17px;margin-bottom:6px}.saint{font-size:18px}.dicton{font-size:16px}}
+  .mitem.bday{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;border:0;
+    background:#e11d74;background:linear-gradient(120deg,#ec4899,#f97316 55%,#facc15);box-shadow:0 8px 24px rgba(236,72,153,.35)}
+  .bday .bdt{font-size:34px;line-height:1.2;padding:6px 18px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .bday .bdt b{font-family:"Great Vibes",cursive;font-size:60px;font-weight:400}
+  .bday .bdi{font-size:56px}
 </style>
 </head>
 <body>
@@ -493,12 +498,18 @@ function renderFamily(ix){
   }
   ms=gm;
   var night=document.body.className==="night";
-  var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night;
+  /* Anniversaire du jour : carte festive en tete des messages */
+  var now=new Date(), bh="", bn=[], bl=ix.birthdays||[];
+  for(i=0;i<bl.length;i++){ if(bl[i].day===now.getDate() && bl[i].month===now.getMonth()+1){ bn.push(bl[i].name); } }
+  for(i=0;i<bn.length;i++){
+    bh+='<div class="mitem bday"><div class="bdi">&#127874;</div><div class="bdt">Joyeux anniversaire<br><b>'+esc(bn[i])+'</b> !</div><div class="bdi">&#127881;</div></div>';
+  }
+  var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night+"|"+bn.join(",");
   if(sig!==famMsgSig){
     famMsgSig=sig;
-    if(!ms.length){ $("msg").innerHTML='<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
+    if(!ms.length){ $("msg").innerHTML=bh||'<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
     else{
-      var h="";
+      var h=bh;
       for(i=0;i<ms.length && i<6;i++){
         var m=ms[i];
         var c=palOf(m.from||"?");
