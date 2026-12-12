@@ -284,10 +284,10 @@ function fetesOf(y){
    ["Toussaint","🕯️",new Date(y,10,1)],["Armistice 1918","🇫🇷",new Date(y,10,11)],["Noël","🎄",new Date(y,11,25)],["Saint-Sylvestre","🥂",new Date(y,11,31)]];
 }
 var BDAYS=[];
-/* Fetes des prenoms de la famille (parents + prenoms des anniversaires) */
+/* Fetes des prenoms : uniquement les prenoms presents dans les anniversaires */
 var ALIAS={annette:["anne"]};
 function norm(x){ return String(x).toLowerCase().replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i").replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/^\s+|\s+$/g,""); }
-function famNames(){ var l=["Annette","Dominique"], i;
+function famNames(){ var l=[], i;
   for(i=0;i<BDAYS.length;i++){ if(l.indexOf(BDAYS[i].name)<0){ l.push(BDAYS[i].name); } } return l; }
 function fetesFamille(key){ /* prenoms de la famille fetes ce jour (cle MMJJ) */
   var sa=SAINTS[key], out=[], l=famNames(), i, j;
