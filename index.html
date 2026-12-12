@@ -144,6 +144,16 @@
   .bday .bdt{font-size:34px;line-height:1.2;padding:6px 18px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
   .bday .bdt b{font-family:"Great Vibes",cursive;font-size:60px;font-weight:400}
   .bday .bdi{font-size:56px}
+  .ffete{color:#db2777;font-weight:700} .ffete b{color:#db2777}
+  body.night .ffete,body.night .ffete b{color:#f9a8d4}
+  #decor{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:15;overflow:hidden}
+  #decor span{position:absolute;top:-40px;color:#9fb4e6;opacity:.75;-webkit-animation:fall linear infinite;animation:fall linear infinite}
+  body.night #decor span{color:#dbe4ff;opacity:.6}
+  @-webkit-keyframes fall{0%{-webkit-transform:translate(0,-40px) rotate(0)}50%{-webkit-transform:translate(30px,55vh) rotate(180deg)}100%{-webkit-transform:translate(-10px,110vh) rotate(360deg)}}
+  @keyframes fall{0%{transform:translate(0,-40px) rotate(0)}50%{transform:translate(30px,55vh) rotate(180deg)}100%{transform:translate(-10px,110vh) rotate(360deg)}}
+  html.sky-dawn body:before{background:radial-gradient(640px 640px at 10% 6%, rgba(251,146,160,.28), transparent 60%),radial-gradient(560px 560px at 90% 8%, rgba(253,186,116,.25), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(167,139,250,.14), transparent 60%)}
+  html.sky-dusk body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(249,115,22,.26), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(236,72,153,.22), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(124,58,237,.18), transparent 60%)}
+  html.sky-eve body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(79,70,229,.26), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(30,64,175,.22), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(147,51,234,.14), transparent 60%)}
 </style>
 </head>
 <body>
@@ -274,18 +284,38 @@ function fetesOf(y){
    ["Toussaint","🕯️",new Date(y,10,1)],["Armistice 1918","🇫🇷",new Date(y,10,11)],["Noël","🎄",new Date(y,11,25)],["Saint-Sylvestre","🥂",new Date(y,11,31)]];
 }
 var BDAYS=[];
+/* Fetes des prenoms de la famille (parents + prenoms des anniversaires) */
+var ALIAS={annette:["anne"]};
+function norm(x){ return String(x).toLowerCase().replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i").replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/^\s+|\s+$/g,""); }
+function famNames(){ var l=["Annette","Dominique"], i;
+  for(i=0;i<BDAYS.length;i++){ if(l.indexOf(BDAYS[i].name)<0){ l.push(BDAYS[i].name); } } return l; }
+function fetesFamille(key){ /* prenoms de la famille fetes ce jour (cle MMJJ) */
+  var sa=SAINTS[key], out=[], l=famNames(), i, j;
+  if(!sa){ return out; }
+  var parts=sa.split(/&|,/);
+  for(i=0;i<l.length;i++){ var n=norm(l[i]), al=[n].concat(ALIAS[n]||[]);
+    for(j=0;j<parts.length;j++){ if(al.indexOf(norm(parts[j]))>=0){ out.push(l[i]); break; } } }
+  return out;
+}
+function renderSaint(d){
+  var key=pad(d.getMonth()+1)+pad(d.getDate()), f=fetesFamille(key);
+  $("saint").innerHTML=f.length?'<span class="ffete">&#127799; Bonne f&ecirc;te <b>'+esc(f.join(" et "))+'</b> !</span>':"Saint du jour : <b>"+(SAINTS[key]||"—")+"</b>";
+}
 function renderFetes(d){
   var all=fetesOf(d.getFullYear()).concat(fetesOf(d.getFullYear()+1)), out=[], i, n;
   for(i=0;i<BDAYS.length;i++){ var b=BDAYS[i];
     all.push(["Anniversaire de "+b.name,"🎂",new Date(d.getFullYear(),b.month-1,b.day)]);
     all.push(["Anniversaire de "+b.name,"🎂",new Date(d.getFullYear()+1,b.month-1,b.day)]); }
+  for(var sk in SAINTS){ var ff=fetesFamille(sk);
+    for(var fi=0;fi<ff.length;fi++){ var mo=parseInt(sk.substr(0,2),10)-1, da=parseInt(sk.substr(2,2),10);
+      all.push(["Fête de "+ff[fi],"🌷",new Date(d.getFullYear(),mo,da)]); all.push(["Fête de "+ff[fi],"🌷",new Date(d.getFullYear()+1,mo,da)]); } }
   all.sort(function(a,b){return a[2]-b[2];});
   for(i=0;i<all.length && out.length<5;i++){ n=daysBetween(d,all[i][2]); if(n>=0){out.push([all[i],n]);} }
   var h="";
   for(i=0;i<out.length;i++){
     var f=out[i][0], n2=out[i][1], dt=f[2];
     var cd=(n2===0?"Aujourd'hui !":(n2===1?"Demain":"J-"+n2));
-    h+='<div class="row"><div class="ic">'+f[1]+'</div><div class="tx">'+(f[1]==="🎂"?"<b>"+esc(f[0])+"</b>":f[0])+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
+    h+='<div class="row"><div class="ic">'+f[1]+'</div><div class="tx">'+(f[1]==="🎂"||f[1]==="🌷"?"<b>"+esc(f[0])+"</b>":f[0])+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
   }
   $("fetes").innerHTML=h;
 }
@@ -328,7 +358,7 @@ function tick(){
     lastDay=d.getDate();
     $("date").innerHTML=JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear();
     var key=pad(d.getMonth()+1)+pad(d.getDate());
-    $("saint").innerHTML="Saint du jour : <b>"+(SAINTS[key]||"—")+"</b>";
+    renderSaint(d);
     var dl=DICTONS[d.getMonth()];
     $("dicton").innerHTML="« "+dl[d.getDate()%dl.length]+" »";
     renderFetes(d); renderMoon(d);
@@ -394,6 +424,7 @@ function renderWeather(j){
     '<div><span>Pluie</span>'+rain+' mm</div>'+
     '<div><span>Vent</span>'+Math.round(c.wind_speed_10m)+' km/h</div>';
   $("sun").innerHTML="☀️ Lever "+hm(D.sunrise[0])+" · Coucher "+hm(D.sunset[0]);
+  SUN={rise:new Date(D.sunrise[0]).getTime(), set:new Date(D.sunset[0]).getTime()}; skyTint();
   renderAprem(j);
   var mn=D.temperature_2m_min[0], mx=D.temperature_2m_max[0], b="";
   if(mn<=0){ b='<span class="badge frost">❄️ Gel ('+Math.round(mn)+'°)</span>'; }
@@ -542,7 +573,7 @@ function renderFamily(ix){
 }
 function renderBirthdays(bs){
   var sig=JSON.stringify(bs); if(sig===JSON.stringify(BDAYS)){ return; }
-  BDAYS=bs; renderFetes(new Date());
+  BDAYS=bs; renderFetes(new Date()); renderSaint(new Date());
 }
 /* Carillon a l'arrivee d'un nouveau message (pas la nuit, pas au premier chargement). */
 var ACTX=null;
@@ -657,6 +688,34 @@ setInterval(function(){
   if(!night && FAM.photos.length && now-FAM.modeSince>5*60000 && now-FAM.lastTouch>60000 && $("vid").style.display!=="block"){ showPhotos(); }
 },5000);
 document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
+/* Fond qui suit le ciel : aurore, journee, coucher, soiree. */
+var SUN=null;
+function skyTint(){
+  var now=new Date(), t=now.getTime(), H=3600000, c="sky-day", r, st;
+  var b=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  function tod(ms){ var x=new Date(ms); return b+(x.getHours()*60+x.getMinutes())*60000; } /* heure du jour seulement */
+  if(SUN){ r=tod(SUN.rise); st=tod(SUN.set); } else { r=b+8*H; st=b+17.5*H; }
+  if(t<r-H){ c="sky-eve"; } else if(t<r+1.5*H){ c="sky-dawn"; } else if(t<st-1.5*H){ c="sky-day"; }
+  else if(t<st+0.75*H){ c="sky-dusk"; } else { c="sky-eve"; }
+  document.documentElement.className=c;
+}
+skyTint(); setInterval(skyTint,60000);
+
+/* Decor de saison : flocons l'hiver, petales au printemps, papillons l'ete, feuilles l'automne. */
+(function(){
+  var m=new Date().getMonth(), d=new Date().getDate(), set, n=12;
+  if(m===11||m<=1){ set=["&#10052;","&#10053;","&#10054;"]; if(m===11&&d>=24&&d<=26){ set=set.concat(["&#10024;","&#11088;"]); } }
+  else if(m<=4){ set=["&#127800;","&#127801;","&#127799;"]; n=9; }
+  else if(m<=7){ set=["&#129419;","&#127803;"]; n=6; }
+  else { set=["&#127810;","&#127809;","&#127811;"]; n=10; }
+  var box=document.createElement("div"); box.id="decor"; var h="";
+  for(var i=0;i<n;i++){
+    var left=Math.round(Math.random()*96), dur=14+Math.random()*14, delay=-Math.random()*dur, size=18+Math.round(Math.random()*16);
+    h+='<span style="left:'+left+'%;font-size:'+size+'px;-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;-webkit-animation-delay:'+delay+'s;animation-delay:'+delay+'s">'+set[i%set.length]+'</span>';
+  }
+  box.innerHTML=h; document.body.appendChild(box);
+})();
+
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
