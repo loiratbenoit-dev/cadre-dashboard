@@ -77,6 +77,24 @@
   .tip b{color:#0f7a43}
   .news .row .tx{font-size:20px}
   .err{color:#f97316;font-size:18px}
+  .mitem{background:#eef6ff;border:1px solid #d9e8fb;border-radius:18px;padding:16px 20px;margin-bottom:12px}
+  .mitem:last-child{margin-bottom:0}
+  .mitem .from{font-size:18px;color:#6366f1;font-weight:700}
+  .mitem .body{font-size:30px;margin-top:6px;line-height:1.3}
+  .mitem img{display:block;max-width:100%;max-height:320px;border-radius:14px;margin-top:10px}
+  .play{display:inline-block;margin-top:10px;background:#6366f1;color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:22px;font-weight:800}
+  .keyform input{font-size:24px;padding:10px 14px;border-radius:12px;border:1px solid #c9d3ea;width:340px;text-transform:uppercase}
+  .keyform button{font-size:22px;padding:10px 20px;border-radius:12px;border:0;background:#6366f1;color:#fff;margin-left:8px}
+  #photos{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:50}
+  #photos img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;opacity:0;-webkit-transition:opacity 1.2s;transition:opacity 1.2s}
+  #photos img.on{opacity:1}
+  #photos .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 26px;color:#fff;font-size:24px;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:2}
+  #photos .clk{position:absolute;top:16px;right:24px;color:#fff;font-size:40px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:2}
+  #photos .empty{color:#fff;font-size:28px;text-align:center;padding-top:35vh}
+  #vid{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:60}
+  #vid video{width:100%;height:100%}
+  #vid button{position:absolute;top:16px;right:16px;font-size:24px;padding:10px 18px;border-radius:12px;border:0;z-index:61}
+  body.night .mitem{background:#1d2a4a;border-color:#2c3c66}
   .foot{text-align:center;color:#6b7280;font-size:14px;margin:16px 0 4px}
   /* Nuit (22h-7h) */
   body.night{background:#0e1424;color:#e6e9f2}
@@ -115,9 +133,7 @@
 
     <section class="card w100">
       <h2>&#128172; Messages du jour &mdash; la famille</h2>
-      <div class="msg empty" id="msg">
-        <div class="body">Pas encore de message aujourd'hui &#128140;</div>
-      </div>
+      <div id="msg"><div class="msg empty"><div class="body">Pas encore de message aujourd'hui &#128140;</div></div></div>
     </section>
 
     <section class="card w40">
@@ -147,7 +163,7 @@
       <h2>&#9888;&#65039; Alertes &amp; infos pratiques</h2>
       <div class="row"><div class="ic">&#10052;&#65039;</div><div class="tx" id="alertGelTx">Gel / canicule<small>D'apr&egrave;s la m&eacute;t&eacute;o du jour</small></div></div>
       <div class="row"><div class="ic">&#128138;</div><div class="tx">Pharmacie de garde<small>Appelez le <b>32 37</b></small></div></div>
-      <div class="row"><div class="ic">&#127874;</div><div class="tx">Anniversaires<small>Bient&ocirc;t, ajout&eacute;s par la famille</small></div></div>
+      <div class="row"><div class="ic">&#127874;</div><div class="tx" id="anniv">Anniversaires<small>&Agrave; ajouter dans le groupe Telegram</small></div></div>
     </section>
 
     <section class="card w100 news">
@@ -159,6 +175,8 @@
   </div>
   <div class="foot" id="foot"></div>
 </div>
+<div id="photos" onclick="showDash(true)"></div>
+<div id="vid"><button onclick="closeVid()">&#10005; Fermer</button></div>
 <script>
 var SAINTS={"0101":"Marie","0102":"Basile","0103":"Geneviève","0104":"Odilon","0105":"Édouard","0106":"Mélaine","0107":"Raymond","0108":"Lucien","0109":"Alix","0110":"Guillaume","0111":"Pauline","0112":"Tatiana","0113":"Yvette","0114":"Nina","0115":"Rémi","0116":"Marcel","0117":"Roseline","0118":"Prisca","0119":"Marius","0120":"Sébastien","0121":"Agnès","0122":"Vincent","0123":"Barnard","0124":"François de Sales","0125":"Conversion de Paul","0126":"Paule","0127":"Angèle","0128":"Thomas d'Aquin","0129":"Gildas","0130":"Martine","0131":"Marcelle","0201":"Ella","0202":"Chandeleur","0203":"Blaise","0204":"Véronique","0205":"Agathe","0206":"Gaston","0207":"Eugénie","0208":"Jacqueline","0209":"Apolline","0210":"Arnaud","0211":"N.-D. de Lourdes","0212":"Félix","0213":"Béatrice","0214":"Valentin","0215":"Claude","0216":"Julienne","0217":"Alexis","0218":"Bernadette","0219":"Gabin","0220":"Aimée","0221":"Pierre Damien","0222":"Isabelle","0223":"Lazare","0224":"Modeste","0225":"Roméo","0226":"Nestor","0227":"Honorine","0228":"Romain","0229":"Auguste","0301":"Aubin","0302":"Charles le Bon","0303":"Guénolé","0304":"Casimir","0305":"Olivia","0306":"Colette","0307":"Félicité","0308":"Jean de Dieu","0309":"Françoise","0310":"Vivien","0311":"Rosine","0312":"Justine","0313":"Rodrigue","0314":"Mathilde","0315":"Louise","0316":"Bénédicte","0317":"Patrice","0318":"Cyrille","0319":"Joseph","0320":"Herbert","0321":"Clémence","0322":"Léa","0323":"Victorien","0324":"Catherine de Suède","0325":"Annonciation","0326":"Larissa","0327":"Habib","0328":"Gontran","0329":"Gwladys","0330":"Amédée","0331":"Benjamin","0401":"Hugues","0402":"Sandrine","0403":"Richard","0404":"Isidore","0405":"Irène","0406":"Marcellin","0407":"J.-B. de la Salle","0408":"Julie","0409":"Gautier","0410":"Fulbert","0411":"Stanislas","0412":"Jules","0413":"Ida","0414":"Maxime","0415":"Paterne","0416":"Benoît-Joseph","0417":"Anicet","0418":"Parfait","0419":"Emma","0420":"Odette","0421":"Anselme","0422":"Alexandre","0423":"Georges","0424":"Fidèle","0425":"Marc","0426":"Alida","0427":"Zita","0428":"Valérie","0429":"Catherine de Sienne","0430":"Robert","0501":"Fête du Travail","0502":"Boris","0503":"Philippe & Jacques","0504":"Sylvain","0505":"Judith","0506":"Prudence","0507":"Gisèle","0508":"Victoire 1945","0509":"Pacôme","0510":"Solange","0511":"Estelle","0512":"Achille","0513":"Rolande","0514":"Matthias","0515":"Denise","0516":"Honoré","0517":"Pascal","0518":"Éric","0519":"Yves","0520":"Bernardin","0521":"Constantin","0522":"Émile","0523":"Didier","0524":"Donatien","0525":"Sophie","0526":"Bérenger","0527":"Augustin","0528":"Germain","0529":"Aymar","0530":"Ferdinand","0531":"Visitation","0601":"Justin","0602":"Blandine","0603":"Kévin","0604":"Clotilde","0605":"Igor","0606":"Norbert","0607":"Gilbert","0608":"Médard","0609":"Diane","0610":"Landry","0611":"Barnabé","0612":"Guy","0613":"Antoine de Padoue","0614":"Élisée","0615":"Germaine","0616":"J.-F. Régis","0617":"Hervé","0618":"Léonce","0619":"Romuald","0620":"Silvère","0621":"Rodolphe","0622":"Alban","0623":"Audrey","0624":"Jean-Baptiste","0625":"Prosper","0626":"Anthelme","0627":"Fernand","0628":"Irénée","0629":"Pierre & Paul","0630":"Martial","0701":"Thierry","0702":"Martinien","0703":"Thomas","0704":"Florent","0705":"Antoine","0706":"Mariette","0707":"Raoul","0708":"Thibault","0709":"Amandine","0710":"Ulrich","0711":"Benoît","0712":"Olivier","0713":"Henri & Joël","0714":"Fête Nationale","0715":"Donald","0716":"N.-D. du Mont-Carmel","0717":"Charlotte","0718":"Frédéric","0719":"Arsène","0720":"Marina","0721":"Victor","0722":"Marie-Madeleine","0723":"Brigitte","0724":"Christine","0725":"Jacques","0726":"Anne & Joachim","0727":"Nathalie","0728":"Samson","0729":"Marthe","0730":"Juliette","0731":"Ignace de Loyola","0801":"Alphonse","0802":"Julien Eymard","0803":"Lydie","0804":"J.-M. Vianney","0805":"Abel","0806":"Transfiguration","0807":"Gaétan","0808":"Dominique","0809":"Amour","0810":"Laurent","0811":"Claire","0812":"Clarisse","0813":"Hippolyte","0814":"Évrard","0815":"Assomption","0816":"Armel","0817":"Hyacinthe","0818":"Hélène","0819":"Jean Eudes","0820":"Bernard","0821":"Christophe","0822":"Fabrice","0823":"Rose de Lima","0824":"Barthélemy","0825":"Louis","0826":"Natacha","0827":"Monique","0828":"Augustin","0829":"Sabine","0830":"Fiacre","0831":"Aristide","0901":"Gilles","0902":"Ingrid","0903":"Grégoire","0904":"Rosalie","0905":"Raïssa","0906":"Bertrand","0907":"Reine","0908":"Nativité de Marie","0909":"Alain","0910":"Inès","0911":"Adelphe","0912":"Apollinaire","0913":"Aimé","0914":"La Sainte Croix","0915":"Roland","0916":"Édith","0917":"Renaud","0918":"Nadège","0919":"Émilie","0920":"Davy","0921":"Matthieu","0922":"Maurice","0923":"Constant","0924":"Thècle","0925":"Hermann","0926":"Côme & Damien","0927":"Vincent de Paul","0928":"Venceslas","0929":"Michel, Gabriel, Raphaël","0930":"Jérôme","1001":"Thérèse de l'E.-J.","1002":"Léger","1003":"Gérard","1004":"François d'Assise","1005":"Fleur","1006":"Bruno","1007":"Serge","1008":"Pélagie","1009":"Denis","1010":"Ghislain","1011":"Firmin","1012":"Wilfried","1013":"Géraud","1014":"Juste","1015":"Thérèse d'Avila","1016":"Edwige","1017":"Baudouin","1018":"Luc","1019":"René","1020":"Adeline","1021":"Céline","1022":"Élodie","1023":"Jean de Capistran","1024":"Florentin","1025":"Crépin","1026":"Dimitri","1027":"Émeline","1028":"Simon & Jude","1029":"Narcisse","1030":"Bienvenue","1031":"Quentin","1101":"Toussaint","1102":"Défunts","1103":"Hubert","1104":"Charles","1105":"Sylvie","1106":"Bertille","1107":"Carine","1108":"Geoffroy","1109":"Théodore","1110":"Léon","1111":"Armistice 1918","1112":"Christian","1113":"Brice","1114":"Sidoine","1115":"Albert","1116":"Marguerite","1117":"Élisabeth","1118":"Aude","1119":"Tanguy","1120":"Edmond","1121":"Présentation de Marie","1122":"Cécile","1123":"Clément","1124":"Flora","1125":"Catherine","1126":"Delphine","1127":"Séverin","1128":"Jacques de la Marche","1129":"Saturnin","1130":"André","1201":"Florence","1202":"Viviane","1203":"François-Xavier","1204":"Barbara","1205":"Gérald","1206":"Nicolas","1207":"Ambroise","1208":"Immaculée Conception","1209":"Pierre Fourier","1210":"Romaric","1211":"Daniel","1212":"Jeanne-Françoise","1213":"Lucie","1214":"Odile","1215":"Ninon","1216":"Alice","1217":"Gaël","1218":"Gatien","1219":"Urbain","1220":"Abraham","1221":"Pierre Canisius","1222":"Françoise-Xavière","1223":"Armand","1224":"Adèle","1225":"Noël","1226":"Étienne","1227":"Jean","1228":"Innocents","1229":"David","1230":"Roger","1231":"Sylvestre"};
 
@@ -370,12 +388,162 @@ function loadNews(){
     $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>';
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
 }
-function goPhotos(){
-  try{ window.location.href="intent://media/external/images/media#Intent;action=android.intent.action.VIEW;type=image/*;end"; }catch(e){}
+/* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
+var FAM={key:null, photos:[], idx:0, mode:"dash", lastTouch:0, modeSince:new Date().getTime()};
+function famCode(){
+  var m=/[#&]k=([A-Za-z0-9-]+)/.exec(location.hash||"");
+  if(m){ try{ localStorage.setItem("famcode",m[1]); history.replaceState(null,"",location.pathname); }catch(e){} }
+  try{ return localStorage.getItem("famcode"); }catch(e){ return null; }
 }
+function cryptoOK(){ return !!(window.crypto&&window.crypto.subtle&&window.Promise); }
+function getKey(cb){
+  if(FAM.key){ cb(FAM.key); return; }
+  var code=famCode(); if(!code||!cryptoOK()){ cb(null); return; }
+  code=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  var bytes=new Uint8Array(code.length); for(var i=0;i<code.length;i++){bytes[i]=code.charCodeAt(i);}
+  crypto.subtle.digest("SHA-256",bytes).then(function(h){
+    return crypto.subtle.importKey("raw",h,{name:"AES-GCM"},false,["decrypt"]);
+  }).then(function(k){ FAM.key=k; cb(k); },function(){ cb(null); });
+}
+function getBin(url,ok,ko){
+  var x=new XMLHttpRequest();
+  try{
+    x.open("GET",url,true); x.responseType="arraybuffer";
+    x.onreadystatechange=function(){ if(x.readyState!=4){return;} if(x.status>=200&&x.status<300){ok(x.response);}else{ko(x.status);} };
+    x.send();
+  }catch(e){ ko(0); }
+}
+function decryptBin(buf,ok,ko){
+  getKey(function(k){
+    if(!k){ ko("nokey"); return; }
+    var b=new Uint8Array(buf);
+    crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},k,b.subarray(12)).then(ok,function(){ ko("badkey"); });
+  });
+}
+function fetchMedia(file,mime,ok,ko){
+  getBin(bust(file),function(buf){
+    decryptBin(buf,function(plain){ ok(URL.createObjectURL(new Blob([plain],{type:mime}))); },ko||function(){});
+  },ko||function(){});
+}
+function showKeyForm(bad){
+  $("msg").innerHTML='<div class="msg"><div class="body" style="font-size:22px">'+(bad?"Code incorrect. ":"")+
+    'Saisissez le code de la famille pour afficher les messages :</div><div class="keyform" style="margin-top:12px">'+
+    '<input id="famin" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off"><button onclick="saveCode()">OK</button></div></div>';
+}
+function saveCode(){
+  var v=($("famin").value||"").replace(/\s/g,"");
+  try{ localStorage.setItem("famcode",v); }catch(e){}
+  FAM.key=null; loadFamily();
+}
+var famMsgSig="";
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function renderFamily(ix){
+  var t=todayISO(), ms=[], i;
+  for(i=0;i<(ix.messages||[]).length;i++){ if(ix.messages[i].date===t){ ms.push(ix.messages[i]); } }
+  ms.reverse();
+  var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"");
+  if(sig!==famMsgSig){
+    famMsgSig=sig;
+    if(!ms.length){ $("msg").innerHTML='<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
+    else{
+      var h="";
+      for(i=0;i<ms.length && i<6;i++){
+        var m=ms[i];
+        h+='<div class="mitem"><div class="from">&#128153; '+esc(m.from)+' &middot; '+esc(m.time)+'</div>';
+        if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; }
+        if(m.type==="photo"){ h+='<img id="mi'+m.id+'" alt="">'; }
+        if(m.type==="audio"){ h+='<button class="play" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">&#9654;&#65039; &Eacute;couter</button>'; }
+        if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">&#9654;&#65039; Voir la vid&eacute;o</button>'; }
+        h+='</div>';
+      }
+      $("msg").innerHTML=h;
+      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i]); } }
+    }
+  }
+  renderBirthdays(ix.birthdays||[]);
+  FAM.photos=ix.photos||[];
+}
+function renderBirthdays(bs){
+  if(!bs.length){ return; }
+  var d=day0(new Date()), list=[], i;
+  for(i=0;i<bs.length;i++){
+    var n=new Date(d.getFullYear(),bs[i].month-1,bs[i].day);
+    if(n<d){ n=new Date(d.getFullYear()+1,bs[i].month-1,bs[i].day); }
+    list.push([daysBetween(d,n),bs[i],n]);
+  }
+  list.sort(function(a,b){return a[0]-b[0];});
+  var h="Anniversaires";
+  for(i=0;i<list.length && i<3;i++){
+    var j=list[i][0];
+    h+='<small>'+(j===0?"&#127881; <b>Aujourd'hui</b> : ":(j===1?"Demain : ":"Dans "+j+" jours : "))+esc(list[i][1].name)+' ('+list[i][2].getDate()+' '+MOIS[list[i][2].getMonth()]+')</small>';
+  }
+  $("anniv").innerHTML=h;
+}
+function loadFamily(){
+  getBin(bust("data/tg/index.bin"),function(buf){
+    decryptBin(buf,function(plain){
+      var s=""; var b=new Uint8Array(plain);
+      if(window.TextDecoder){ s=new TextDecoder("utf-8").decode(b); renderFamily(JSON.parse(s)); return; }
+      try{ s=decodeURIComponent(escape(String.fromCharCode.apply(null,b))); }catch(e){
+        s=""; for(var i=0;i<b.length;i+=8192){ s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); } s=decodeURIComponent(escape(s)); }
+      renderFamily(JSON.parse(s));
+    },function(why){ showKeyForm(why==="badkey"); famMsgSig=""; });
+  },function(){ /* pas encore de messages publies */ });
+}
+var curAudio=null;
+function playAudio(file,mime,btn){
+  if(curAudio){ curAudio.pause(); }
+  btn.innerHTML="Chargement&hellip;";
+  fetchMedia(file,mime,function(u){ curAudio=new Audio(u); curAudio.play(); btn.innerHTML="&#9654;&#65039; R&eacute;&eacute;couter"; },
+    function(){ btn.innerHTML="Lecture impossible"; });
+}
+function playVideo(file,mime){
+  fetchMedia(file,mime,function(u){
+    var v=document.createElement("video"); v.src=u; v.controls=true; v.autoplay=true;
+    v.onended=closeVid; var box=$("vid"); box.appendChild(v); box.style.display="block"; v.play();
+  });
+}
+function closeVid(){ var box=$("vid"), v=box.getElementsByTagName("video"); while(v.length){ v[0].pause(); box.removeChild(v[0]); } box.style.display="none"; }
+
+/* --------- Mode photos --------- */
+var photoTimer=null;
+function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
+function showPhotos(){
+  var box=$("photos"); FAM.mode="photos"; FAM.modeSince=new Date().getTime(); box.style.display="block";
+  if(!FAM.photos.length){ box.innerHTML='<div class="empty">Pas encore de photos.<br>Envoyez-en dans le groupe Telegram de la famille &#128247;<br><br>(touchez l\'&eacute;cran pour revenir)</div>'; return; }
+  box.innerHTML='<div class="clk" id="pclk"></div><div class="cap" id="pcap"></div>';
+  nextPhoto(); if(photoTimer){clearInterval(photoTimer);} photoTimer=setInterval(nextPhoto,10000);
+}
+function nextPhoto(){
+  if(FAM.mode!=="photos"||!FAM.photos.length){ return; }
+  FAM.idx=(FAM.idx+1)%FAM.photos.length;
+  var p=FAM.photos[FAM.idx], box=$("photos");
+  fetchMedia(p.file,"image/jpeg",function(u){
+    if(FAM.mode!=="photos"){ return; }
+    var img=document.createElement("img"); img.onload=function(){
+      var old=box.getElementsByTagName("img"); for(var i=0;i<old.length;i++){ (function(o){ o.className=""; setTimeout(function(){ if(o.parentNode){o.parentNode.removeChild(o);} URL.revokeObjectURL(o.src); },1500); })(old[i]); }
+      box.insertBefore(img,box.firstChild); setTimeout(function(){ img.className="on"; },30);
+    }; img.src=u;
+    var d=new Date(); if($("pclk")){ $("pclk").innerHTML=pad(d.getHours())+":"+pad(d.getMinutes()); }
+    if($("pcap")){ $("pcap").innerHTML=(p.text?esc(p.text)+" &middot; ":"")+"envoy&eacute;e par "+esc(p.from); }
+  });
+}
+function showDash(byTouch){
+  if(byTouch){ FAM.lastTouch=new Date().getTime(); }
+  FAM.mode="dash"; FAM.modeSince=new Date().getTime(); $("photos").style.display="none";
+  if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
+}
+/* Alternance auto : 5 min dashboard, 2 min photos (le jour, s'il y a des photos et personne ne touche) */
+setInterval(function(){
+  var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7);
+  if(FAM.mode==="photos"){ if(now-FAM.modeSince>2*60000 || night){ showDash(false); } return; }
+  if(!night && FAM.photos.length && now-FAM.modeSince>5*60000 && now-FAM.lastTouch>60000 && $("vid").style.display!=="block"){ showPhotos(); }
+},5000);
+document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
+loadFamily(); setInterval(loadFamily,3*60*1000);
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
 setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()===0){location.reload();}},60000);
 

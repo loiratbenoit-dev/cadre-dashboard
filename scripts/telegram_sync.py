@@ -1,0 +1,182 @@
+"""Recupere les messages du groupe Telegram familial et les publie CHIFFRES.
+
+Lance par .github/workflows/telegram.yml. Secrets requis :
+  TELEGRAM_TOKEN : token du robot (BotFather)
+  DASHBOARD_KEY  : code de la famille, saisi une fois sur la tablette
+
+Tout ce qui est publie (index et fichiers) est chiffre en AES-256-GCM avec
+la cle SHA-256(code). Seul le fichier d'etat (numero du dernier message lu)
+est en clair : il ne contient rien de personnel.
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from zoneinfo import ZoneInfo
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+TG = os.path.join(ROOT, "data", "tg")
+STATE = os.path.join(ROOT, "data", "tg_state.json")
+PARIS = ZoneInfo("Europe/Paris")
+MAX_PHOTOS = 60
+MAX_BYTES = 20 * 1024 * 1024  # limite de telechargement de l'API Bot
+
+
+def aes_key(code):
+    norm = re.sub(r"[^A-Z0-9]", "", code.upper())
+    return hashlib.sha256(norm.encode()).digest()
+
+
+def enc(key, data):
+    iv = os.urandom(12)
+    return iv + AESGCM(key).encrypt(iv, data, None)
+
+
+def dec(key, blob):
+    return AESGCM(key).decrypt(blob[:12], blob[12:], None)
+
+
+def api(token, method, **params):
+    url = "https://api.telegram.org/bot%s/%s?%s" % (token, method, urllib.parse.urlencode(params))
+    with urllib.request.urlopen(url, timeout=40) as r:
+        j = json.loads(r.read())
+    if not j.get("ok"):
+        raise RuntimeError("Telegram %s: %s" % (method, j.get("description")))
+    return j["result"]
+
+
+def download(token, file_id):
+    info = api(token, "getFile", file_id=file_id)
+    if info.get("file_size", 0) > MAX_BYTES:
+        return None
+    url = "https://api.telegram.org/file/bot%s/%s" % (token, info["file_path"])
+    with urllib.request.urlopen(url, timeout=120) as r:
+        return r.read()
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def main():
+    token = os.environ.get("TELEGRAM_TOKEN", "").strip()
+    code = os.environ.get("DASHBOARD_KEY", "").strip()
+    if not token or not code:
+        print("Secrets TELEGRAM_TOKEN / DASHBOARD_KEY absents : rien a faire.")
+        return
+    key = aes_key(code)
+    os.makedirs(TG, exist_ok=True)
+    state = load_json(STATE, {"offset": 0, "chat_id": None})
+    index_path = os.path.join(TG, "index.bin")
+    index = {"messages": [], "birthdays": [], "photos": []}
+    if os.path.exists(index_path):
+        try:
+            index = json.loads(dec(key, open(index_path, "rb").read()))
+        except Exception:
+            print("Index illisible (code change ?) : on repart de zero.")
+
+    updates = api(token, "getUpdates", offset=state["offset"], timeout=0,
+                  allowed_updates=json.dumps(["message"]))
+    changed = False
+    for u in updates:
+        state["offset"] = u["update_id"] + 1
+        m = u.get("message")
+        if not m or m["chat"]["type"] not in ("group", "supergroup"):
+            continue
+        cid = m["chat"]["id"]
+        if state.get("chat_id") is None:
+            state["chat_id"] = cid  # le premier groupe vu devient le seul accepte
+        if cid != state["chat_id"]:
+            if m.get("migrate_from_chat_id") == state["chat_id"]:
+                state["chat_id"] = cid  # groupe passe en supergroupe
+            else:
+                print("Message d'un autre groupe ignore.")
+                continue
+        when = dt.datetime.fromtimestamp(m["date"], PARIS)
+        who = (m.get("from") or {}).get("first_name") or "Quelqu'un"
+        text = (m.get("text") or m.get("caption") or "").strip()
+        item = {"id": m["message_id"], "date": when.strftime("%Y-%m-%d"),
+                "time": "%dh%02d" % (when.hour, when.minute), "from": who, "text": text}
+
+        ma = re.match(r"^/anniv\w*(?:@\w+)?\s+(.+?)\s+(\d{1,2})[/.-](\d{1,2})\s*$", text, re.I)
+        if ma:
+            name, d, mo = ma.group(1), int(ma.group(2)), int(ma.group(3))
+            index["birthdays"] = [b for b in index["birthdays"] if b["name"].lower() != name.lower()]
+            index["birthdays"].append({"name": name, "day": d, "month": mo})
+            changed = True
+            continue
+        if text.startswith("/"):
+            continue
+
+        media = None
+        if m.get("photo"):
+            media = ("photo", m["photo"][-1], "image/jpeg")
+        elif m.get("voice"):
+            media = ("audio", m["voice"], m["voice"].get("mime_type", "audio/ogg"))
+        elif m.get("audio"):
+            media = ("audio", m["audio"], m["audio"].get("mime_type", "audio/mpeg"))
+        elif m.get("video"):
+            media = ("video", m["video"], m["video"].get("mime_type", "video/mp4"))
+        elif m.get("video_note"):
+            media = ("video", m["video_note"], "video/mp4")
+        if media:
+            kind, f, mime = media
+            data = download(token, f["file_id"])
+            if data is None:
+                item["text"] = (text + " (fichier trop lourd pour le cadre)").strip()
+                item["type"] = "text"
+            else:
+                name = "%s.bin" % f["file_unique_id"]
+                with open(os.path.join(TG, name), "wb") as out:
+                    out.write(enc(key, data))
+                item.update(type=kind, file="data/tg/" + name, mime=mime)
+                if kind == "photo":
+                    index["photos"].append({"file": item["file"], "from": who, "date": item["date"],
+                                            "text": text})
+        elif text:
+            item["type"] = "text"
+        else:
+            continue
+        index["messages"].append(item)
+        changed = True
+
+    # Menage : messages de plus de 2 jours, photos au-dela des 60 dernieres.
+    today = dt.datetime.now(PARIS).date()
+    keep_from = (today - dt.timedelta(days=2)).isoformat()
+    before = len(index["messages"]) + len(index["photos"])
+    index["messages"] = [x for x in index["messages"] if x["date"] >= keep_from]
+    index["photos"] = index["photos"][-MAX_PHOTOS:]
+    if len(index["messages"]) + len(index["photos"]) != before:
+        changed = True
+    used = {x.get("file") for x in index["messages"]} | {p["file"] for p in index["photos"]}
+    for fn in os.listdir(TG):
+        if fn.endswith(".bin") and fn != "index.bin" and "data/tg/" + fn not in used:
+            os.remove(os.path.join(TG, fn))
+            changed = True
+
+    if changed or not os.path.exists(index_path):
+        index["updated"] = dt.datetime.now(PARIS).isoformat()
+        with open(index_path, "wb") as out:
+            out.write(enc(key, json.dumps(index, ensure_ascii=False).encode()))
+    with open(STATE, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    print("%d mise(s) a jour lue(s), %d message(s), %d photo(s)." % (
+        len(updates), len(index["messages"]), len(index["photos"])))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        print("ECHEC", repr(e), file=sys.stderr)
+        sys.exit(1)

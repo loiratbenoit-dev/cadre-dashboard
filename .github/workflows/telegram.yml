@@ -1,0 +1,30 @@
+name: Messages Telegram
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/telegram.yml", "scripts/telegram_sync.py"]
+permissions:
+  contents: write
+concurrency:
+  group: donnees
+  cancel-in-progress: false
+jobs:
+  telegram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer
+        run: pip install --quiet cryptography
+      - name: Lire le groupe Telegram (contenu chiffre)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
+        run: python3 scripts/telegram_sync.py
+      - name: Enregistrer
+        run: |
+          git config user.name "telegram-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/tg data/tg_state.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "telegram: mise a jour" && git pull --rebase && git push)
