@@ -144,7 +144,9 @@ def main():
 
         media = None
         if m.get("photo"):
-            media = ("photo", m["photo"][-1], "image/jpeg")
+            # Taille <= 1280 px : la tablette (Android 5, peu de memoire) ferme Chrome sinon.
+            sizes = [p for p in m["photo"] if max(p.get("width", 0), p.get("height", 0)) <= 1280]
+            media = ("photo", (sizes or m["photo"][:1])[-1], "image/jpeg")
         elif m.get("voice"):
             media = ("audio", m["voice"], m["voice"].get("mime_type", "audio/ogg"))
         elif m.get("audio"):

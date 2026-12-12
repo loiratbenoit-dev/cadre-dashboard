@@ -480,6 +480,8 @@ function renderFamily(ix){
         if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">&#9654;&#65039; Voir la vid&eacute;o</button>'; }
         h+='</div>';
       }
+      var olds=$("msg").getElementsByTagName("img");
+      for(var oi=0;oi<olds.length;oi++){ if(olds[oi].src&&olds[oi].src.indexOf("blob:")===0){ URL.revokeObjectURL(olds[oi].src); } }
       $("msg").innerHTML=h;
       for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i]); } }
     }
@@ -535,7 +537,7 @@ function nextPhoto(){
   fetchMedia(p.file,"image/jpeg",function(u){
     if(FAM.mode!=="photos"){ return; }
     var img=document.createElement("img"); img.onload=function(){
-      var old=box.getElementsByTagName("img"); for(var i=0;i<old.length;i++){ (function(o){ o.className=""; setTimeout(function(){ if(o.parentNode){o.parentNode.removeChild(o);} URL.revokeObjectURL(o.src); },1500); })(old[i]); }
+      var old=box.getElementsByTagName("img"); for(var i=0;i<old.length;i++){ (function(o){ o.className=""; setTimeout(function(){ if(o.parentNode){o.parentNode.removeChild(o);} URL.revokeObjectURL(o.src); o.src=""; },1300); })(old[i]); }
       box.insertBefore(img,box.firstChild); setTimeout(function(){ img.className="on"; },30);
     }; img.src=u;
     var d=new Date(); if($("pclk")){ $("pclk").innerHTML=pad(d.getHours())+":"+pad(d.getMinutes()); }
@@ -544,7 +546,10 @@ function nextPhoto(){
 }
 function showDash(byTouch){
   if(byTouch){ FAM.lastTouch=new Date().getTime(); }
-  FAM.mode="dash"; FAM.modeSince=new Date().getTime(); $("photos").style.display="none";
+  FAM.mode="dash"; FAM.modeSince=new Date().getTime();
+  var box=$("photos"), im=box.getElementsByTagName("img");
+  for(var i=0;i<im.length;i++){ URL.revokeObjectURL(im[i].src); }
+  box.innerHTML=""; box.style.display="none";
   if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
 }
 /* Alternance auto : 5 min dashboard, 2 min photos (le jour, s'il y a des photos et personne ne touche) */
