@@ -32,6 +32,7 @@
   .saint b{color:#f97316}
   .dicton{font-size:19px;font-style:italic;color:#4b5563;margin-top:6px}
   .sun{font-size:19px;color:#4b5563;margin-top:6px}
+  .refbtn{padding-left:14px;padding-right:14px;margin-left:6px}
   .navbtn{display:inline-block;margin:0 0 10px 0;background:#6366f1;background:linear-gradient(120deg,#6366f1,#10b981);color:#fff;
     border:0;border-radius:999px;padding:12px 22px;font-size:20px;font-weight:800;cursor:pointer}
   .grid{display:flex;flex-wrap:wrap;margin:-8px}
@@ -141,7 +142,7 @@
       <div class="date" id="date">&mdash;</div>
     </div>
     <div class="headright">
-      <button class="navbtn" onclick="goPhotos()">&#128444;&#65039; Voir les photos</button>
+      <button class="navbtn" onclick="goPhotos()">&#128444;&#65039; Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir">&#128260;</button>
       <div class="saint" id="saint">Saint du jour : &mdash;</div>
       <div class="dicton" id="dicton"></div>
       <div class="sun" id="sun">&#9728;&#65039; Lever &mdash; &middot; Coucher &mdash;</div>
@@ -563,6 +564,7 @@ function closeVid(){ var box=$("vid"), v=box.getElementsByTagName("video"); whil
 
 /* --------- Mode photos --------- */
 var photoTimer=null;
+function refreshPage(){ var b=document.querySelector(".refbtn"); if(b){b.innerHTML="&#8987;";} location.reload(true); }
 function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
 function showPhotos(){
   var box=$("photos"); FAM.mode="photos"; FAM.modeSince=new Date().getTime(); box.style.display="block";
