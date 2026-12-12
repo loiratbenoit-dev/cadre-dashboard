@@ -976,16 +976,17 @@ festive(); setInterval(festive,60000);
    pour que Retour ne ferme jamais l'appli (il ferme juste le diaporama ou la video). */
 (function(){
   if(!window.history||!history.pushState){ return; }
+  /* Chrome ignore les pages ajoutees sans geste de l'utilisateur : on en ajoute une a chaque toucher
+     (fin du toucher = geste reconnu), jusqu'a 40 d'avance. */
   var depth=0;
-  function arm(){ if(depth<3){ try{ history.pushState({dash:1},"",location.href); depth++; }catch(e){} } }
-  arm(); arm();
-  document.addEventListener("touchstart",arm,false); document.addEventListener("click",arm,false);
+  function arm(){ if(depth<40){ try{ history.pushState({dash:depth},"",location.href); depth++; }catch(e){} } }
+  arm();
+  document.addEventListener("touchend",arm,false); document.addEventListener("click",arm,false);
   window.addEventListener("popstate",function(){
     depth=Math.max(0,depth-1);
     if($("vid") && $("vid").style.display==="block" && window.closeVid){ closeVid(); }
     else if($("pgridbox") && $("pgridbox").innerHTML){ closeGrid(); }
     else if(FAM.mode==="photos"){ showDash(true); }
-    arm();
   },false);
 })();
 
