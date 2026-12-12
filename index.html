@@ -97,6 +97,9 @@
   .mitem:last-child{margin-bottom:0}
   .mitem img{display:block;max-width:100%;max-height:320px;border-radius:14px;margin-top:10px}
   .mitem .pics{display:flex}
+  .mitem .side{display:flex;align-items:center}
+  .mitem .side img{max-width:48%;max-height:340px;margin-right:24px;-webkit-flex-shrink:0;flex-shrink:0}
+  .mitem .side .body{-webkit-box-flex:1;flex:1}
   .mitem img.th{width:32%;height:220px;object-fit:cover;margin-right:2%}
   .mitem .more{font-size:20px;margin-top:8px;opacity:.8}
   .play{display:inline-block;margin-top:10px;background:#6366f1;color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:22px;font-weight:800}
@@ -470,6 +473,10 @@ function renderFamily(ix){
     var cur=ms[j], last=gm.length?gm[gm.length-1]:null;
     if(cur.type==="photo" && last && last.type==="photo" && last.from===cur.from && last.time===cur.time){
       last.pics.push(cur); if(!last.text && cur.text){ last.text=cur.text; }
+    }else if(last && last.from===cur.from && last.time===cur.time && !last.text && last.type==="photo" && cur.type==="text"){
+      last.text=cur.text; /* texte envoye juste apres/avant la photo : meme carte */
+    }else if(last && last.from===cur.from && last.time===cur.time && last.type==="text" && cur.type==="photo" && !cur.text){
+      last.type="photo"; last.pics=[cur]; last.id=cur.id;
     }else{ var cp={}; for(var kk in cur){ cp[kk]=cur[kk]; } if(cp.type==="photo"){ cp.pics=[cur]; } gm.push(cp); }
   }
   ms=gm;
@@ -486,8 +493,11 @@ function renderFamily(ix){
         h+='<div class="mitem" style="background:'+(night?c[2]:c[1])+';border-left:8px solid '+c[0]+(night?';color:#eef1f8':'')+'">'+
           '<div class="av" style="background:'+c[0]+'">'+esc((m.from||"?").charAt(0).toUpperCase())+'</div>'+
           '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
-        if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; }
-        if(m.type==="photo"){
+        if(m.type==="photo" && m.pics.length===1){
+          /* une photo + texte : la photo a gauche, le texte a droite */
+          h+='<div class="side"><img id="mi'+m.pics[0].id+'" alt="">'+(m.text?'<div class="body">'+esc(m.text)+'</div>':'')+'</div>';
+        }else{ if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; } }
+        if(m.type==="photo" && m.pics.length>1){
           h+='<div class="pics">';
           for(var q=0;q<m.pics.length && q<3;q++){ h+='<img id="mi'+m.pics[q].id+'" alt=""'+(m.pics.length>1?' class="th"':'')+'>'; }
           h+='</div>';
