@@ -135,7 +135,7 @@ FR_TEAMS = {"England": "Angleterre", "Wales": "Pays de Galles", "Scotland": "Éc
             "Georgia": "Géorgie", "United States": "États-Unis", "USA": "États-Unis", "Chile": "Chili",
             "Romania": "Roumanie", "Spain": "Espagne", "Canada": "Canada", "Samoa": "Samoa", "Tonga": "Tonga",
             "Uruguay": "Uruguay", "Portugal": "Portugal", "France": "France", "Namibia": "Namibie"}
-ESPN_LEAGUES = {"180659": "Tournoi des 6 Nations", "289234": "Match international", "164205": "Coupe du monde"}
+ESPN_LEAGUES = {"180659": "Tournoi des 6 Nations", "17567": "Nations Championship", "289234": "Match international", "164205": "Coupe du monde"}
 
 
 def rugby():
