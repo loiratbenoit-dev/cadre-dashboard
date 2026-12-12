@@ -575,6 +575,14 @@ function goFull(){
 }
 document.addEventListener("click",goFull,false);
 document.addEventListener("touchend",goFull,false);
+/* Empeche la mise en veille de l'ecran tant que le dashboard est affiche (Chrome 84+) */
+var wakeLock=null;
+function keepAwake(){
+  try{ if(navigator.wakeLock && !wakeLock){ navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; w.addEventListener("release",function(){ wakeLock=null; }); },function(){}); } }catch(e){}
+}
+keepAwake(); setInterval(keepAwake,60000);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden){ keepAwake(); } },false);
+document.addEventListener("click",keepAwake,false);
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
 
 /* Defilement automatique lent : pause en haut, descend, pause en bas, remonte.
