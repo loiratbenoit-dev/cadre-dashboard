@@ -60,45 +60,64 @@ def news():
     items = []
     for it in root.iter("item"):
         title = (it.findtext("title") or "").strip()
-        title = re.sub(r"\s+-\s+La Nouvelle République.*$", "", title)
+        title = re.sub(r"\s+-\s+(La Nouvelle République.*|lanouvellerepublique\.fr)\s*$", "", title, flags=re.I)
         if not title:
             continue
-        when = ""
+        when, ts = "", 0
         pub = it.findtext("pubDate")
         if pub:
             try:
                 d = email.utils.parsedate_to_datetime(pub).astimezone(
                     dt.timezone(dt.timedelta(hours=1)))
                 when = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute)
+                ts = d.timestamp()
             except Exception:
                 pass
-        items.append({"title": title, "when": when})
-        if len(items) >= 3:
-            break
+        items.append({"title": title, "when": when, "ts": ts})
+    items.sort(key=lambda x: -x["ts"])
+    items = [{"title": x["title"], "when": x["when"]} for x in items[:3]]
     assert items, "aucun titre"
     save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z", "items": items})
 
 
-def loto():
-    url = "https://media.fdj.fr/static-draws/csv/loto/loto_201911.zip"
+def loto_rows(url):
     z = zipfile.ZipFile(io.BytesIO(get(url)))
-    name = [n for n in z.namelist() if n.lower().endswith(".csv")][0]
-    text = z.read(name).decode("latin-1")
-    rows = list(csv.DictReader(io.StringIO(text), delimiter=";"))
+    for name in z.namelist():
+        if name.lower().endswith(".csv"):
+            text = z.read(name).decode("latin-1")
+            for r in csv.DictReader(io.StringIO(text), delimiter=";"):
+                yield r
+
+
+def parse_day(raw):
+    raw = (raw or "").strip()
+    for fmt in ("%d/%m/%Y", "%Y%m%d", "%Y-%m-%d", "%d/%m/%y"):
+        try:
+            return dt.datetime.strptime(raw, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def loto():
+    # Les liens de telechargement changent : on les lit sur la page historique de la FDJ.
+    page = get("https://www.fdj.fr/jeux-de-tirage/loto/historique").decode("utf-8", "replace")
+    urls = sorted(set(re.findall(r"https://[^\"'\s]*static-draws[^\"'\s]*?\.zip", page)))
+    urls = [u for u in urls if "loto" in u.lower() and "grand" not in u.lower() and "super" not in u.lower()]
+    print("liens loto:", urls)
     best = None
-    for r in rows:
-        raw = (r.get("date_de_tirage") or "").strip()
-        d = None
-        for fmt in ("%d/%m/%Y", "%Y%m%d", "%Y-%m-%d"):
-            try:
-                d = dt.datetime.strptime(raw, fmt).date()
-                break
-            except ValueError:
-                pass
-        if d and (best is None or d > best[0]):
-            best = (d, r)
+    for u in urls:
+        try:
+            for r in loto_rows(u):
+                d = parse_day(r.get("date_de_tirage"))
+                if d and "boule_1" in r and (best is None or d > best[0]):
+                    best = (d, r)
+        except Exception as e:
+            print("lien ignore", u, repr(e))
     assert best, "aucun tirage"
     d, r = best
+    age = (dt.date.today() - d).days
+    assert age <= 10, "dernier tirage trop ancien : %s" % d
     nums = sorted(int(r["boule_%d" % i]) for i in range(1, 6))
     nxt = d + dt.timedelta(days=1)
     while nxt.weekday() not in (0, 2, 5):  # lundi, mercredi, samedi
