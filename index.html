@@ -293,7 +293,7 @@ function fetesOf(y){
 }
 var BDAYS=[];
 /* Fetes des prenoms : uniquement les prenoms presents dans les anniversaires */
-var ALIAS={annette:["anne"]};
+var ALIAS={annette:["anne"],mickael:["michel"],michael:["michel"]};
 function norm(x){ return String(x).toLowerCase().replace(/[àâä]/g,"a").replace(/[éèêë]/g,"e").replace(/[îï]/g,"i").replace(/[ôö]/g,"o").replace(/[ùûü]/g,"u").replace(/ç/g,"c").replace(/^\s+|\s+$/g,""); }
 function famNames(){ var l=[], i;
   for(i=0;i<BDAYS.length;i++){ if(l.indexOf(BDAYS[i].name)<0){ l.push(BDAYS[i].name); } } return l; }
