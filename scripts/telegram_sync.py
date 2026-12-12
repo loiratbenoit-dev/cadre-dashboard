@@ -25,7 +25,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TG = os.path.join(ROOT, "data", "tg")
 STATE = os.path.join(ROOT, "data", "tg_state.json")
 PARIS = ZoneInfo("Europe/Paris")
-MAX_PHOTOS = 60
+MAX_PHOTOS = 300
 MAX_BYTES = 20 * 1024 * 1024  # limite de telechargement de l'API Bot
 
 
@@ -218,7 +218,7 @@ def main():
         index["messages"].append(item)
         changed = True
 
-    # Menage : messages de plus de 2 jours, photos au-dela des 60 dernieres.
+    # Menage : messages de plus de 2 jours, photos au-dela des 300 dernieres.
     today = dt.datetime.now(PARIS).date()
     keep_from = (today - dt.timedelta(days=2)).isoformat()
     before = len(index["messages"]) + len(index["photos"])
