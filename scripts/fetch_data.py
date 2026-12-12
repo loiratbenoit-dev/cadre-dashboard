@@ -99,7 +99,18 @@ def parse_day(raw):
     return None
 
 
+def loto_api():
+    # Point d'acces utilise par le site fdj.fr (non documente, peut changer).
+    j = json.loads(get("https://www.fdj.fr/api/service-draws/v1/games/loto/draws?include=results&range=0-0"))
+    print("api loto:", json.dumps(j, ensure_ascii=False)[:600])
+    return j
+
+
 def loto():
+    try:
+        loto_api()
+    except Exception as e:
+        print("api loto KO", repr(e))
     # Les liens de telechargement changent : on les lit sur la page historique de la FDJ.
     page = get("https://www.fdj.fr/jeux-de-tirage/loto/historique").decode("utf-8", "replace")
     urls = sorted(set(re.findall(r"https://[^\"'\s]*static-draws[^\"'\s]*?\.zip", page)))
