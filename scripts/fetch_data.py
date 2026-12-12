@@ -52,30 +52,42 @@ def meteo():
 
 
 def news():
-    url = ("https://news.google.com/rss/search?q=site:lanouvellerepublique.fr+loir-et-cher"
-           "+when:2d&hl=fr&gl=FR&ceid=FR:fr")
-    root = ET.fromstring(get(url))
-    items = []
-    for it in root.iter("item"):
-        title = (it.findtext("title") or "").strip()
-        title = re.sub(r"\s+-\s+(La Nouvelle République.*|lanouvellerepublique\.fr)\s*$", "", title, flags=re.I)
-        if not title:
-            continue
-        when, ts = "", 0
-        pub = it.findtext("pubDate")
-        if pub:
-            try:
-                d = email.utils.parsedate_to_datetime(pub).astimezone(
-                    dt.timezone(dt.timedelta(hours=1)))
-                when = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute)
-                ts = d.timestamp()
-            except Exception:
-                pass
-        items.append({"title": title, "when": when, "ts": ts})
-    items.sort(key=lambda x: -x["ts"])
-    items = [{"title": x["title"], "when": x["when"]} for x in items[:3]]
-    assert items, "aucun titre"
-    save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z", "items": items})
+    # Actualites nationales : franceinfo (flux officiel), sinon Google Actualites France.
+    sources = ["https://www.francetvinfo.fr/titres.rss",
+               "https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr"]
+    last = None
+    for url in sources:
+        try:
+            root = ET.fromstring(get(url))
+            items = []
+            for it in root.iter("item"):
+                title = re.sub(r"\s+-\s+[^-]{2,40}$", "", (it.findtext("title") or "").strip()) \
+                    if "google" in url else (it.findtext("title") or "").strip()
+                link = (it.findtext("link") or "").strip()
+                if not title:
+                    continue
+                when, ts = "", 0
+                pub = it.findtext("pubDate")
+                if pub:
+                    try:
+                        d = email.utils.parsedate_to_datetime(pub).astimezone(
+                            dt.timezone(dt.timedelta(hours=1)))
+                        when = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute)
+                        ts = d.timestamp()
+                    except Exception:
+                        pass
+                items.append({"title": title, "when": when, "link": link, "ts": ts})
+            items.sort(key=lambda x: -x["ts"])
+            items = [{"title": x["title"], "when": x["when"], "link": x["link"]} for x in items[:4]]
+            assert items, "aucun titre"
+            src = "franceinfo" if "francetvinfo" in url else "Google Actualités"
+            save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
+                               "source": src, "items": items})
+            return
+        except Exception as e:
+            print("source presse KO", url, repr(e))
+            last = e
+    raise last
 
 
 def main():

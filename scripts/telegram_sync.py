@@ -132,6 +132,13 @@ def main():
             index["birthdays"].append({"name": name, "day": d, "month": mo})
             changed = True
             continue
+        if re.match(r"^/suppr", text, re.I):
+            rep = (m.get("reply_to_message") or {}).get("message_id")
+            if rep:
+                index["photos"] = [p for p in index["photos"] if p.get("id") != rep]
+                index["messages"] = [x for x in index["messages"] if x.get("id") != rep]
+                changed = True
+            continue
         if text.startswith("/"):
             continue
 
@@ -158,7 +165,7 @@ def main():
                     out.write(enc(key, data))
                 item.update(type=kind, file="data/tg/" + name, mime=mime)
                 if kind == "photo":
-                    index["photos"].append({"file": item["file"], "from": who, "date": item["date"],
+                    index["photos"].append({"id": item["id"], "file": item["file"], "from": who, "date": item["date"],
                                             "text": text})
         elif text:
             item["type"] = "text"

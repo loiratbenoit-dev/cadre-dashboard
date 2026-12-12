@@ -37,7 +37,7 @@
   .grid{display:flex;flex-wrap:wrap;margin:-8px}
   .card{background:#fff;border:1px solid #e7ecf5;border-radius:22px;padding:18px 22px;box-shadow:0 10px 30px rgba(39,45,96,.08);margin:8px}
   .w33{width:calc(33.333% - 16px)} .w40{width:calc(40% - 16px)} .w60{width:calc(60% - 16px)}
-  .w67{width:calc(66.666% - 16px)} .w100{width:calc(100% - 16px)}
+  .w50{width:calc(50% - 16px)} .w67{width:calc(66.666% - 16px)} .w100{width:calc(100% - 16px)}
   .card h2{margin:0 0 12px;font-size:16px;letter-spacing:.10em;text-transform:uppercase;color:#6b7280;font-weight:700}
   .wx-now{display:flex;align-items:center}
   .wx-ico{font-size:72px;line-height:1;margin-right:18px}
@@ -77,10 +77,24 @@
   .tip b{color:#0f7a43}
   .news .row .tx{font-size:20px}
   .err{color:#f97316;font-size:18px}
-  .mitem{background:#eef6ff;border:1px solid #d9e8fb;border-radius:18px;padding:16px 20px;margin-bottom:12px}
+  .fcs{margin-top:12px;border-top:1px dashed #e7ecf5}
+  .fcs .r{display:flex;align-items:center;padding:7px 0;border-bottom:1px dashed #e7ecf5;font-size:19px}
+  .fcs .r:last-child{border-bottom:0}
+  .fcs .r .n{width:120px;text-transform:capitalize;color:#4b5563}
+  .fcs .r .i{width:40px;font-size:24px;text-align:center}
+  .fcs .r .t{width:110px;font-weight:700}
+  .fcs .r .t span{color:#6b7280;font-weight:400}
+  .fcs .r .p{color:#4b5563;font-size:16px}
+  .news a{color:inherit;text-decoration:none}
+  .news .go{margin-left:auto;font-size:26px;color:#9aa3b8;padding-left:10px}
+  .mitem{position:relative;border:0;border-radius:22px;padding:18px 22px 18px 92px;margin-bottom:14px;color:#1a1f36}
+  .mitem .av{position:absolute;left:20px;top:18px;width:56px;height:56px;border-radius:50%;color:#fff;font-size:28px;font-weight:800;text-align:center;line-height:56px}
+  .mitem .from{font-size:20px;font-weight:800}
+  .mitem .body{font-size:38px;margin-top:4px;line-height:1.25;font-weight:500}
+  .fcs .r,.news .row{border-bottom-color:#e7ecf5}
+  body.night .fcs,body.night .fcs .r{border-color:#2a3350}
+  body.night .fcs .r .n,body.night .fcs .r .p{color:#aab2c8}
   .mitem:last-child{margin-bottom:0}
-  .mitem .from{font-size:18px;color:#6366f1;font-weight:700}
-  .mitem .body{font-size:30px;margin-top:6px;line-height:1.3}
   .mitem img{display:block;max-width:100%;max-height:320px;border-radius:14px;margin-top:10px}
   .play{display:inline-block;margin-top:10px;background:#6366f1;color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:22px;font-weight:800}
   .keyform input{font-size:24px;padding:10px 14px;border-radius:12px;border:1px solid #c9d3ea;width:340px;text-transform:uppercase}
@@ -94,7 +108,6 @@
   #vid{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:60}
   #vid video{width:100%;height:100%}
   #vid button{position:absolute;top:16px;right:16px;font-size:24px;padding:10px 18px;border-radius:12px;border:0;z-index:61}
-  body.night .mitem{background:#1d2a4a;border-color:#2c3c66}
   .foot{text-align:center;color:#6b7280;font-size:14px;margin:16px 0 4px}
   /* Nuit (22h-7h) */
   body.night{background:#0e1424;color:#e6e9f2}
@@ -136,38 +149,33 @@
       <div id="msg"><div class="msg empty"><div class="body">Pas encore de message aujourd'hui &#128140;</div></div></div>
     </section>
 
-    <section class="card w40">
+    <section class="card w50">
       <h2>&#127788;&#65039; M&eacute;t&eacute;o &agrave; Savigny <span id="alertSlot"></span></h2>
       <div id="wxnow" class="wx-now"><div class="wx-desc">Chargement&hellip;</div></div>
       <div class="wx-meta" id="wxmeta"></div>
       <div class="aprem" id="aprem" style="display:none"></div>
+      <div class="fcs" id="forecast"></div>
     </section>
 
-    <section class="card w60">
-      <h2>&#128197; Les 3 prochains jours</h2>
-      <div class="fc" id="forecast"><div class="wx-desc">Chargement&hellip;</div></div>
+    <section class="card w50">
+      <h2>&#127881; F&ecirc;tes &amp; anniversaires &agrave; venir</h2>
+      <div id="fetes"></div>
     </section>
 
-    <section class="card w33">
+    <section class="card w50">
       <h2>&#127769; Lune &amp; jardin</h2>
       <div class="moon" id="moon"></div>
       <div class="tip" id="tip"></div>
     </section>
 
-    <section class="card w33">
-      <h2>&#127881; F&ecirc;tes &agrave; venir</h2>
-      <div id="fetes"></div>
-    </section>
-
-    <section class="card w33">
+    <section class="card w50">
       <h2>&#9888;&#65039; Alertes &amp; infos pratiques</h2>
       <div class="row"><div class="ic">&#10052;&#65039;</div><div class="tx" id="alertGelTx">Gel / canicule<small>D'apr&egrave;s la m&eacute;t&eacute;o du jour</small></div></div>
       <div class="row"><div class="ic">&#128138;</div><div class="tx">Pharmacie de garde<small>Appelez le <b>32 37</b></small></div></div>
-      <div class="row"><div class="ic">&#127874;</div><div class="tx" id="anniv">Anniversaires<small>&Agrave; ajouter dans le groupe Telegram</small></div></div>
     </section>
 
     <section class="card w100 news">
-      <h2>&#128240; Nouvelle R&eacute;publique &mdash; Loir-et-Cher</h2>
+      <h2>&#128240; Actualit&eacute;s <span id="newsSrc" style="text-transform:none;letter-spacing:0"></span></h2>
       <div id="news"><div class="wx-desc">Chargement&hellip;</div></div>
     </section>
 
@@ -243,15 +251,19 @@ function fetesOf(y){
    ["Fête nationale","🎇",new Date(y,6,14)],["Assomption","⛪",new Date(y,7,15)],["Fête des grands-pères","👴",nthSunday(y,9,1)],
    ["Toussaint","🕯️",new Date(y,10,1)],["Armistice 1918","🇫🇷",new Date(y,10,11)],["Noël","🎄",new Date(y,11,25)],["Saint-Sylvestre","🥂",new Date(y,11,31)]];
 }
+var BDAYS=[];
 function renderFetes(d){
   var all=fetesOf(d.getFullYear()).concat(fetesOf(d.getFullYear()+1)), out=[], i, n;
+  for(i=0;i<BDAYS.length;i++){ var b=BDAYS[i];
+    all.push(["Anniversaire de "+b.name,"🎂",new Date(d.getFullYear(),b.month-1,b.day)]);
+    all.push(["Anniversaire de "+b.name,"🎂",new Date(d.getFullYear()+1,b.month-1,b.day)]); }
   all.sort(function(a,b){return a[2]-b[2];});
-  for(i=0;i<all.length && out.length<3;i++){ n=daysBetween(d,all[i][2]); if(n>=0){out.push([all[i],n]);} }
+  for(i=0;i<all.length && out.length<5;i++){ n=daysBetween(d,all[i][2]); if(n>=0){out.push([all[i],n]);} }
   var h="";
   for(i=0;i<out.length;i++){
     var f=out[i][0], n2=out[i][1], dt=f[2];
     var cd=(n2===0?"Aujourd'hui !":(n2===1?"Demain":"J-"+n2));
-    h+='<div class="row"><div class="ic">'+f[1]+'</div><div class="tx">'+f[0]+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
+    h+='<div class="row"><div class="ic">'+f[1]+'</div><div class="tx">'+(f[1]==="🎂"?"<b>"+esc(f[0])+"</b>":f[0])+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
   }
   $("fetes").innerHTML=h;
 }
@@ -332,7 +344,7 @@ function loadWeather(){
 }
 function weatherError(){
   $("wxnow").innerHTML='<div class="err">Météo indisponible pour le moment.</div>';
-  $("forecast").innerHTML='<div class="err">—</div>';
+  $("forecast").innerHTML='';
 }
 function renderAprem(j){
   var H=j.hourly; if(!H||!H.time){ $("aprem").style.display="none"; return; }
@@ -376,15 +388,20 @@ function renderWeather(j){
     var dt=new Date(D.time[i]+"T12:00:00");
     var wi=wmo(D.weather_code[i]);
     var pr=D.precipitation_probability_max?D.precipitation_probability_max[i]:null;
-    html+='<div class="d"><div class="dn">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="di">'+wi[1]+'</div><div class="dt">'+Math.round(D.temperature_2m_max[i])+'° <span class="lo">/ '+Math.round(D.temperature_2m_min[i])+'°</span></div>'+
-      '<div class="dr">'+wi[0]+(pr!=null?' · 💧'+pr+' %':'')+'</div></div>';
+    html+='<div class="r"><div class="n">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="i">'+wi[1]+'</div><div class="t">'+Math.round(D.temperature_2m_max[i])+'° <span>/ '+Math.round(D.temperature_2m_min[i])+'°</span></div>'+
+      '<div class="p">'+wi[0]+(pr!=null?' · 💧'+pr+' %':'')+'</div></div>';
   }
   $("forecast").innerHTML=html;
 }
 function loadNews(){
   getJSON(bust("data/news.json"),function(j){
     var it=j.items||[], h="", i;
-    for(i=0;i<it.length && i<3;i++){ h+='<div class="row"><div class="ic">🗞️</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div></div>'; }
+    for(i=0;i<it.length && i<4;i++){
+      var inner='<div class="ic">🗞️</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
+      var safe=/^https?:\/\//.test(it[i].link||"");
+      h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
+    }
+    if(j.source){ $("newsSrc").innerHTML="&middot; "+esc(j.source); }
     $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>';
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
 }
@@ -436,12 +453,16 @@ function saveCode(){
   FAM.key=null; loadFamily();
 }
 var famMsgSig="";
+var PAL=[["#6366f1","#eef0ff","#262a55"],["#f97316","#fff1e6","#4a2a14"],["#10b981","#e7f8f1","#143b2f"],["#e11d48","#ffe8ee","#4a1626"],
+  ["#0ea5e9","#e6f6fd","#123848"],["#a855f7","#f5ebff","#3a1d52"],["#ca8a04","#fdf6dc","#433510"],["#14b8a6","#e3f8f6","#123d3a"]];
+function palOf(name){ var h=0; for(var i=0;i<name.length;i++){ h=(h*31+name.charCodeAt(i))%9973; } return PAL[h%PAL.length]; }
 function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function renderFamily(ix){
   var t=todayISO(), ms=[], i;
   for(i=0;i<(ix.messages||[]).length;i++){ if(ix.messages[i].date===t){ ms.push(ix.messages[i]); } }
   ms.reverse();
-  var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"");
+  var night=document.body.className==="night";
+  var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night;
   if(sig!==famMsgSig){
     famMsgSig=sig;
     if(!ms.length){ $("msg").innerHTML='<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
@@ -449,7 +470,10 @@ function renderFamily(ix){
       var h="";
       for(i=0;i<ms.length && i<6;i++){
         var m=ms[i];
-        h+='<div class="mitem"><div class="from">&#128153; '+esc(m.from)+' &middot; '+esc(m.time)+'</div>';
+        var c=palOf(m.from||"?");
+        h+='<div class="mitem" style="background:'+(night?c[2]:c[1])+';border-left:8px solid '+c[0]+(night?';color:#eef1f8':'')+'">'+
+          '<div class="av" style="background:'+c[0]+'">'+esc((m.from||"?").charAt(0).toUpperCase())+'</div>'+
+          '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
         if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; }
         if(m.type==="photo"){ h+='<img id="mi'+m.id+'" alt="">'; }
         if(m.type==="audio"){ h+='<button class="play" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">&#9654;&#65039; &Eacute;couter</button>'; }
@@ -464,20 +488,8 @@ function renderFamily(ix){
   FAM.photos=ix.photos||[];
 }
 function renderBirthdays(bs){
-  if(!bs.length){ return; }
-  var d=day0(new Date()), list=[], i;
-  for(i=0;i<bs.length;i++){
-    var n=new Date(d.getFullYear(),bs[i].month-1,bs[i].day);
-    if(n<d){ n=new Date(d.getFullYear()+1,bs[i].month-1,bs[i].day); }
-    list.push([daysBetween(d,n),bs[i],n]);
-  }
-  list.sort(function(a,b){return a[0]-b[0];});
-  var h="Anniversaires";
-  for(i=0;i<list.length && i<3;i++){
-    var j=list[i][0];
-    h+='<small>'+(j===0?"&#127881; <b>Aujourd'hui</b> : ":(j===1?"Demain : ":"Dans "+j+" jours : "))+esc(list[i][1].name)+' ('+list[i][2].getDate()+' '+MOIS[list[i][2].getMonth()]+')</small>';
-  }
-  $("anniv").innerHTML=h;
+  var sig=JSON.stringify(bs); if(sig===JSON.stringify(BDAYS)){ return; }
+  BDAYS=bs; renderFetes(new Date());
 }
 function loadFamily(){
   getBin(bust("data/tg/index.bin"),function(buf){
