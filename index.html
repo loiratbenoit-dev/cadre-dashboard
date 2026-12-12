@@ -96,6 +96,9 @@
   body.night .fcs .r .n,body.night .fcs .r .p{color:#aab2c8}
   .mitem:last-child{margin-bottom:0}
   .mitem img{display:block;max-width:100%;max-height:320px;border-radius:14px;margin-top:10px}
+  .mitem .pics{display:flex}
+  .mitem img.th{width:32%;height:220px;object-fit:cover;margin-right:2%}
+  .mitem .more{font-size:20px;margin-top:8px;opacity:.8}
   .play{display:inline-block;margin-top:10px;background:#6366f1;color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:22px;font-weight:800}
   .keyform input{font-size:24px;padding:10px 14px;border-radius:12px;border:1px solid #c9d3ea;width:340px;text-transform:uppercase}
   .keyform button{font-size:22px;padding:10px 20px;border-radius:12px;border:0;background:#6366f1;color:#fff;margin-left:8px}
@@ -461,6 +464,15 @@ function renderFamily(ix){
   var t=todayISO(), ms=[], i;
   for(i=0;i<(ix.messages||[]).length;i++){ if(ix.messages[i].date===t){ ms.push(ix.messages[i]); } }
   ms.reverse();
+  /* Regroupe les photos envoyees d'un coup par la meme personne (meme minute) en une seule carte */
+  var gm=[], j;
+  for(j=0;j<ms.length;j++){
+    var cur=ms[j], last=gm.length?gm[gm.length-1]:null;
+    if(cur.type==="photo" && last && last.type==="photo" && last.from===cur.from && last.time===cur.time){
+      last.pics.push(cur); if(!last.text && cur.text){ last.text=cur.text; }
+    }else{ var cp={}; for(var kk in cur){ cp[kk]=cur[kk]; } if(cp.type==="photo"){ cp.pics=[cur]; } gm.push(cp); }
+  }
+  ms=gm;
   var night=document.body.className==="night";
   var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night;
   if(sig!==famMsgSig){
@@ -475,7 +487,12 @@ function renderFamily(ix){
           '<div class="av" style="background:'+c[0]+'">'+esc((m.from||"?").charAt(0).toUpperCase())+'</div>'+
           '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
         if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; }
-        if(m.type==="photo"){ h+='<img id="mi'+m.id+'" alt="">'; }
+        if(m.type==="photo"){
+          h+='<div class="pics">';
+          for(var q=0;q<m.pics.length && q<3;q++){ h+='<img id="mi'+m.pics[q].id+'" alt=""'+(m.pics.length>1?' class="th"':'')+'>'; }
+          h+='</div>';
+          if(m.pics.length>3){ h+='<div class="more">+ '+(m.pics.length-3)+' autres photos dans le diaporama</div>'; }
+        }
         if(m.type==="audio"){ h+='<button class="play" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">&#9654;&#65039; &Eacute;couter</button>'; }
         if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">&#9654;&#65039; Voir la vid&eacute;o</button>'; }
         h+='</div>';
@@ -483,7 +500,7 @@ function renderFamily(ix){
       var olds=$("msg").getElementsByTagName("img");
       for(var oi=0;oi<olds.length;oi++){ if(olds[oi].src&&olds[oi].src.indexOf("blob:")===0){ URL.revokeObjectURL(olds[oi].src); } }
       $("msg").innerHTML=h;
-      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i]); } }
+      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
     }
   }
   renderBirthdays(ix.birthdays||[]);
