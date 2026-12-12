@@ -291,6 +291,8 @@ function goFull(){
 }
 document.addEventListener("click",goFull,false);
 document.addEventListener("touchend",goFull,false);
+
+if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
 </script>
 </body>
 </html>
