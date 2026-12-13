@@ -3,7 +3,7 @@
   {
    "who": "Benoit et Sophie",
    "town": "Azay-le-Rideau",
-   "temp": 10.2,
+   "temp": 10.1,
    "code": 3,
    "min": 9.8,
    "max": 12.5
@@ -11,17 +11,17 @@
   {
    "who": "Natacha et Richard",
    "town": "Saint-Calais",
-   "temp": 8.1,
+   "temp": 7.7,
    "code": 3,
-   "min": 7.7,
+   "min": 6.8,
    "max": 12.2
   },
   {
    "who": "Mickael",
    "town": "Bouffry",
-   "temp": 6.9,
+   "temp": 6.6,
    "code": 3,
-   "min": 6.2,
+   "min": 6.1,
    "max": 11.2
   }
  ]
