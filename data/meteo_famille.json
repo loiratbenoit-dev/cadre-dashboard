@@ -3,25 +3,25 @@
   {
    "who": "Benoit et Sophie",
    "town": "Azay-le-Rideau",
-   "temp": 8.0,
-   "code": 0,
-   "min": 5.2,
-   "max": 9.7
+   "temp": 7.1,
+   "code": 1,
+   "min": 5.0,
+   "max": 10.0
   },
   {
    "who": "Natacha et Richard",
    "town": "Saint-Calais",
-   "temp": 8.7,
-   "code": 1,
-   "min": 5.6,
-   "max": 9.3
+   "temp": 8.0,
+   "code": 2,
+   "min": 5.5,
+   "max": 9.5
   },
   {
    "who": "Mickael",
    "town": "Bouffry",
-   "temp": 8.9,
-   "code": 3,
-   "min": 5.1,
+   "temp": 8.3,
+   "code": 2,
+   "min": 4.9,
    "max": 9.1
   }
  ]
