@@ -1,7 +1,7 @@
 {
  "latitude": 47.884396,
  "longitude": 0.79814667,
- "generationtime_ms": 1.2021064758300781,
+ "generationtime_ms": 0.9436607360839844,
  "utc_offset_seconds": 3600,
  "timezone": "Europe/Paris",
  "timezone_abbreviation": "GMT+1",
@@ -15,11 +15,11 @@
   "weather_code": "wmo code"
  },
  "current": {
-  "time": "2026-12-17T20:45",
+  "time": "2026-12-17T21:30",
   "interval": 900,
   "temperature_2m": 9.1,
   "precipitation": 0.0,
-  "wind_speed_10m": 15.0,
+  "wind_speed_10m": 15.3,
   "weather_code": 3
  },
  "hourly_units": {
