@@ -3,7 +3,7 @@
   {
    "who": "Benoit et Sophie",
    "town": "Azay-le-Rideau",
-   "temp": 9.3,
+   "temp": 9.1,
    "code": 3,
    "min": 8.8,
    "max": 10.5
@@ -20,7 +20,7 @@
    "who": "Mickael",
    "town": "Bouffry",
    "temp": 8.5,
-   "code": 3,
+   "code": 80,
    "min": 7.9,
    "max": 9.5
   }
