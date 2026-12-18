@@ -3,8 +3,8 @@
   {
    "who": "Benoit et Sophie",
    "town": "Azay-le-Rideau",
-   "temp": 7.7,
-   "code": 3,
+   "temp": 8.0,
+   "code": 61,
    "min": 7.6,
    "max": 11.5
   },
@@ -13,7 +13,7 @@
    "town": "Saint-Calais",
    "temp": 7.1,
    "code": 3,
-   "min": 7.1,
+   "min": 7.0,
    "max": 10.5
   },
   {
@@ -21,7 +21,7 @@
    "town": "Bouffry",
    "temp": 6.6,
    "code": 3,
-   "min": 6.6,
+   "min": 6.5,
    "max": 9.1
   }
  ]
