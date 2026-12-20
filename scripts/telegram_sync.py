@@ -275,6 +275,9 @@ def main():
                 mp3 = to_mp3(data)
                 if mp3:
                     data, mime = mp3, "audio/mpeg"
+                else:
+                    # Repli honnete : on garde l'OGG chiffre, la tablette dira s'il est illisible.
+                    print("Vocal conserve en %s (conversion MP3 impossible)." % mime)
             if data is None:
                 item["text"] = (text + " (fichier trop lourd pour le cadre)").strip()
                 item["type"] = "text"
@@ -283,6 +286,8 @@ def main():
                 with open(os.path.join(TG, name), "wb") as out:
                     out.write(enc(key, data))
                 item.update(type=kind, file="data/tg/" + name, mime=mime)
+                if f.get("duration"):
+                    item["duration"] = int(f["duration"])
                 if kind == "photo":
                     index["photos"].append({"id": item["id"], "file": item["file"], "from": who, "date": item["date"],
                                             "text": text})
