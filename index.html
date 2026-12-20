@@ -226,6 +226,75 @@
   .rsub{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;margin:14px 0 4px;border-top:1px solid #eef1f6;padding-top:12px}
   body.night .rwhen,body.night .rnone{color:#aab2c8} body.night .rr{background:#1c2438} body.night .rr.win{background:#14352a} body.night .rr.loss{background:#3b1d24}
   body.night .rp{border-bottom-color:#2a3350} body.night .rsub{border-top-color:#2a3350}
+
+  /* ===== Copie Gaston : tout sur un ecran, sans defilement (paysage tablette) ===== */
+  html,body{height:100%;overflow:hidden}
+  body{padding:8px 12px}
+  .wrap{max-width:none;height:100%;display:flex;flex-direction:column}
+  .top{position:static;box-shadow:none;padding:0;background:transparent}
+  html.sky-dawn .top,html.sky-day .top,html.sky-dusk .top,html.sky-eve .top{background:transparent}
+  body.night .top{background:transparent !important}
+  .topin{max-width:none}
+  header{padding:0 4px 6px}
+  .clock .time{font-size:56px}
+  .clock .date{font-size:21px;margin-top:2px}
+  .sun{font-size:17px;margin-top:2px}
+  header .hello{font-size:3.4vw}
+  .navbtn{padding:9px 18px;font-size:18px;margin-bottom:6px}
+  .saint{font-size:19px}.dicton{font-size:17px;margin-top:3px}
+  .grid{flex:1;display:flex;flex-wrap:wrap;margin:-5px;min-height:0}
+  .card{margin:5px;padding:12px 16px;border-radius:18px;overflow:hidden}
+  .card h2{font-size:17px;color:#4b5563;margin-bottom:8px}
+  body.night .card h2{color:#aab2c8}
+  .cmsg{width:calc(57% - 10px);height:calc(58% - 10px)}
+  .cwx{width:calc(43% - 10px);height:calc(58% - 10px)}
+  .cfete{width:calc(28.5% - 10px);height:calc(42% - 10px)}
+  .clune{width:calc(28.5% - 10px);height:calc(42% - 10px)}
+  .crugby{width:calc(43% - 10px);height:calc(42% - 10px)}
+  #msg{height:calc(100% - 30px);overflow:hidden}
+  .mitem{padding:12px 16px 12px 80px;margin-bottom:10px}
+  .mitem .av{left:14px;top:12px;width:48px;height:48px;line-height:48px;font-size:24px}
+  .mitem img{max-height:150px}
+  .mitem .side img{max-height:160px}
+  .mitem img.th{height:110px}
+  .bday .bdt{font-size:28px}.bday .bdt b{font-size:46px}.bday .bdi{font-size:42px}
+  .wx-ico{font-size:58px;margin-right:14px}
+  .wx-temp{font-size:62px}
+  .wx-desc{font-size:20px}
+  .wxphrase{font-size:19px;margin:5px 0 2px}
+  .wx-meta{margin-top:8px}.wx-meta div{font-size:19px;margin-right:20px}
+  .wx-meta div span{font-size:15px;color:#4b5563}
+  .aprem{margin-top:8px;padding:8px 12px;font-size:18px}
+  .famwx{margin-top:7px;padding-top:6px}
+  .fwt{font-size:15px;color:#4b5563}
+  .fwr{font-size:17px;padding:2px 0}
+  .fcs{margin-top:7px}
+  .fcs .r{padding:4px 0;font-size:17px}
+  .fcs .r .n{width:105px}.fcs .r .i{width:34px;font-size:21px}.fcs .r .t{width:100px}
+  .fcs .r .p{font-size:15px;color:#4b5563}
+  .row{padding:6px 0}.row .ic{font-size:25px;width:36px;margin-right:10px}
+  .row .tx{font-size:19px}.row .tx small{font-size:15px;color:#4b5563}
+  .row .cd{font-size:17px}
+  #avent{margin-bottom:8px}.avt{font-size:16px}.avg span{line-height:21px;font-size:14px}
+  .moon .mi{font-size:46px;margin-right:12px}
+  .moon .mt b{font-size:20px}.moon .mt span{font-size:16px;color:#4b5563}
+  .tip{margin-top:9px;padding:9px 12px;font-size:17px;line-height:1.3}
+  .fullmoon{font-size:17px;padding:6px 10px}
+  .rlab,.rsub{font-size:15px;color:#4b5563}
+  .rmatch{font-size:25px}.rwhen{font-size:17px}
+  .rcd{font-size:17px;padding:4px 13px;margin-top:5px}
+  .rp{font-size:17px;padding:3px 0}
+  .rnone{font-size:16px}
+  .rr{font-size:17px;padding:5px 10px;margin-bottom:4px}
+  .rr small{font-size:14px}
+  .rsub{margin:8px 0 2px;padding-top:8px}
+  .news .row{padding:5px 0}.news .row .tx{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .news .row .tx small{font-size:14px}
+  .foot{display:none}
+  @media(max-width:900px){
+    .cmsg,.cwx,.cfete,.clune,.crugby{width:calc(50% - 10px);height:auto}
+    html,body{overflow:auto}
+  }
 </style>
 </head>
 <body>
@@ -248,12 +317,12 @@
 
   <div class="grid">
 
-    <section class="card w100">
+    <section class="card cmsg">
       <h2>&#128172; Messages du jour &mdash; la famille</h2>
       <div id="msg"><div class="msg empty"><div class="body">Pas encore de message aujourd'hui &#128140;</div></div></div>
     </section>
 
-    <section class="card w50">
+    <section class="card cwx">
       <h2>&#127788;&#65039; M&eacute;t&eacute;o &agrave; Savigny <span id="alertSlot"></span></h2>
       <div id="wxnow" class="wx-now"><div class="wx-desc">Chargement&hellip;</div></div>
       <div class="wxphrase" id="wxphrase"></div>
@@ -263,25 +332,20 @@
       <div class="fcs" id="forecast"></div>
     </section>
 
-    <section class="card w50">
+    <section class="card cfete">
       <h2>&#127881; F&ecirc;tes &amp; anniversaires &agrave; venir</h2>
       <div id="avent"></div>
       <div id="fetes"></div>
     </section>
 
-    <section class="card w50">
+    <section class="card clune">
       <h2>&#127769; Lune &amp; jardin</h2>
       <div class="moon" id="moon"></div>
       <div class="tip" id="tip"></div>
     </section>
 
-    <section class="card w50">
-      <h2>&#9888;&#65039; Alertes &amp; infos pratiques</h2>
-      <div class="row"><div class="ic">&#10052;&#65039;</div><div class="tx" id="alertGelTx">Gel / canicule<small>D'apr&egrave;s la m&eacute;t&eacute;o du jour</small></div></div>
-      <div class="row"><div class="ic">&#128138;</div><div class="tx">Pharmacie de garde<small>Appelez le <b>32 37</b></small></div></div>
-    </section>
 
-    <section class="card w100 rugby news">
+    <section class="card crugby rugby news">
       <h2>&#127945; XV de France</h2>
       <div class="rgrid">
         <div class="rcol" id="rnext"><div class="wx-desc">Chargement&hellip;</div></div>
@@ -399,7 +463,7 @@ function renderFetes(d){
     for(var fi=0;fi<ff.length;fi++){ var mo=parseInt(sk.substr(0,2),10)-1, da=parseInt(sk.substr(2,2),10);
       all.push(["Fête de "+ff[fi],"🌷",new Date(d.getFullYear(),mo,da)]); all.push(["Fête de "+ff[fi],"🌷",new Date(d.getFullYear()+1,mo,da)]); } }
   all.sort(function(a,b){return a[2]-b[2];});
-  for(i=0;i<all.length && out.length<5;i++){ n=daysBetween(d,all[i][2]); if(n>=0){out.push([all[i],n]);} }
+  for(i=0;i<all.length && out.length<3;i++){ n=daysBetween(d,all[i][2]); if(n>=0){out.push([all[i],n]);} }
   var h="";
   for(i=0;i<out.length;i++){
     var f=out[i][0], n2=out[i][1], dt=f[2];
@@ -561,7 +625,7 @@ function renderWeather(j){
   if(mn<=3){ gelTx='<b>Risque de gel</b> ('+Math.round(mn)+'° au plus froid)'; }
   else if(mx>=34){ gelTx='<b>Forte chaleur attendue</b>'; }
   else { gelTx="Pas d'alerte gel ou canicule"; }
-  $("alertGelTx").innerHTML=gelTx+"<small>D'après la météo du jour</small>";
+  if($("alertGelTx")){ $("alertGelTx").innerHTML=gelTx+"<small>D'après la météo du jour</small>"; }
   var html="";
   for(var i=1;i<=3;i++){
     var dt=new Date(D.time[i]+"T12:00:00");
@@ -575,7 +639,7 @@ function renderWeather(j){
 function loadNews(){
   getJSON(bust("data/news.json"),function(j){
     var it=j.items||[], h="", i;
-    for(i=0;i<it.length && i<4;i++){
+    for(i=0;i<it.length && i<2;i++){
       var inner='<div class="ic">🏉</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
       var safe=/^https?:\/\//.test(it[i].link||"");
       h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
@@ -719,7 +783,7 @@ function renderFamily(ix){
     if(!ms.length){ $("msg").innerHTML=bh||'<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
     else{
       var h=bh;
-      for(i=0;i<ms.length && i<6;i++){
+      for(i=0;i<ms.length && i<3;i++){
         var m=ms[i];
         var c=palOf(m.from||"?");
         var isNew=FAM.fresh && FAM.freshUntil>new Date().getTime() && (FAM.fresh.indexOf(String(m.id))>=0 || (m.pics && (function(){ for(var z=0;z<m.pics.length;z++){ if(FAM.fresh.indexOf(String(m.pics[z].id))>=0){ return true; } } return false; })()));
@@ -743,8 +807,8 @@ function renderFamily(ix){
       var olds=$("msg").getElementsByTagName("img");
       for(var oi=0;oi<olds.length;oi++){ if(olds[oi].src&&olds[oi].src.indexOf("blob:")===0){ URL.revokeObjectURL(olds[oi].src); } }
       $("msg").innerHTML=h;
-      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="audio"){ prepAudio(ms[i]); } }
-      for(i=0;i<ms.length && i<6;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
+      for(i=0;i<ms.length && i<3;i++){ if(ms[i].type==="audio"){ prepAudio(ms[i]); } }
+      for(i=0;i<ms.length && i<3;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
     }
   }
   renderBirthdays(ix.birthdays||[]);
@@ -1019,31 +1083,9 @@ document.addEventListener("click",keepAwake,false);
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
 
 /* Bandeau "Bonjour" + heure + date figes en haut : on decale le contenu de sa hauteur. */
-function padHello(){ var h=document.querySelector(".top"); if(h){ document.body.style.paddingTop=(h.offsetHeight+10)+"px"; } }
+function padHello(){ /* copie un ecran : en-tete dans le flux, aucun decalage */ }
 padHello(); window.addEventListener("resize",padHello,false); window.addEventListener("load",padHello,false); setTimeout(padHello,2000);
 
-/* Defilement automatique lent : pause en haut, descend, pause en bas, remonte.
-   Un toucher met en pause 30 s pour laisser la main. */
-(function(){
-  var SPEED=0.6, PAUSE_END=8000, PAUSE_TOUCH=30000, PAUSE_START=3000, STEP_MS=30;
-  var dir=1, holdUntil=new Date().getTime()+PAUSE_START, pos=0;
-  function maxY(){ var d=document.documentElement, b=document.body;
-    return Math.max(d.scrollHeight,b.scrollHeight)-(window.innerHeight||d.clientHeight); }
-  function hold(ms){ holdUntil=new Date().getTime()+ms; }
-  function onTouch(){ hold(PAUSE_TOUCH); }
-  document.addEventListener("touchstart",onTouch,false);
-  document.addEventListener("mousedown",onTouch,false);
-  document.addEventListener("wheel",onTouch,false);
-  setInterval(function(){
-    var now=new Date().getTime(), m=maxY();
-    if(now<holdUntil){ pos=window.pageYOffset||document.documentElement.scrollTop||0; return; }
-    if(m<=2){ return; }
-    pos+=dir*SPEED;
-    if(pos>=m){ pos=m; dir=-1; hold(PAUSE_END); }
-    else if(pos<=0){ pos=0; dir=1; hold(PAUSE_END); }
-    window.scrollTo(0,Math.round(pos));
-  },STEP_MS);
-})();
 </script>
 </body>
 </html>
