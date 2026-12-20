@@ -680,6 +680,170 @@
   body.night .news .row .ic .ic24{color:#6ee7b7}
   body.night .navbtn.refbtn{background:#182036;color:#a5b4fc;border-color:#2c3c66}
   body.night #fresh{background:rgba(24,32,54,.92);color:#aab2c8;border-color:#2c3757}
+
+  /* ===== Retour Benoit 2026-12-20 (2) : BEAUCOUP plus de couleurs =====
+     "C'est nul, pas assez de couleurs" : les cartes blanches a bordure
+     coloree restent trop sages. On passe a des cartes TEINTEES franches,
+     un en-tete en degrade de ciel, des panneaux internes colores.
+     Aucune taille ni hauteur modifiee : uniquement fonds, bordures, textes. */
+  /* Ciel franchement colore selon le moment de la journee */
+  body{background:#bfe3ff;background:linear-gradient(160deg,#a5d8ff 0%,#d0ebff 45%,#d3f9d8 100%)}
+  html.sky-dawn body{background:#ffd6e0;background:linear-gradient(160deg,#ffc2d4 0%,#ffe5b4 55%,#fff3bf 100%)}
+  html.sky-day body{background:#bfe3ff;background:linear-gradient(160deg,#74c0fc 0%,#a5d8ff 45%,#b2f2bb 100%)}
+  html.sky-dusk body{background:#ffd8a8;background:linear-gradient(160deg,#ffa94d 0%,#ff8787 55%,#da77f2 100%)}
+  html.sky-eve body{background:#c5c8f5;background:linear-gradient(160deg,#9775fa 0%,#748ffc 55%,#66d9e8 100%)}
+  body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,212,59,.35), transparent 60%),
+      radial-gradient(560px 560px at 92% 6%, rgba(240,101,149,.28), transparent 60%),
+      radial-gradient(620px 620px at 82% 96%, rgba(32,201,151,.26), transparent 60%),
+      radial-gradient(520px 520px at 6% 96%, rgba(116,143,252,.28), transparent 60%)}
+  html.sky-dawn body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,146,43,.38), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(240,101,149,.34), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(255,212,59,.30), transparent 60%)}
+  html.sky-dusk body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,212,59,.34), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(190,75,219,.30), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(255,107,107,.30), transparent 60%)}
+  html.sky-eve body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(151,117,250,.36), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(77,171,247,.32), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(240,101,149,.24), transparent 60%)}
+  /* En-tete : panneau en degrade de ciel, meme hauteur qu'avant */
+  header{background:rgba(255,255,255,.55);background:linear-gradient(100deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 55%,rgba(255,255,255,.65));
+    border-radius:20px;padding:0 16px 4px;box-shadow:0 8px 24px rgba(39,45,96,.14),inset 0 0 0 2px rgba(255,255,255,.65)}
+  .clock .time{color:#1e2a78;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .clock .date{color:#2b3a67;font-weight:600}
+  .dicton,.sun{color:#37415c}
+  .saint{color:#1a1f36}.saint b{color:#e8590c}
+  header .hello{color:#d9480f;text-shadow:0 2px 0 rgba(255,255,255,.75),0 4px 14px rgba(217,72,15,.25)}
+  .hello .g,.hello span{color:#d9480f}
+  .navbtn{background:#6366f1;background:linear-gradient(120deg,#4f46e5,#06b6d4 55%,#10b981);
+    box-shadow:0 6px 18px rgba(79,70,229,.40)}
+  .navbtn.refbtn{background:#fff7e6;color:#e8590c;border:2px solid #ffa94d;box-shadow:0 4px 12px rgba(232,89,12,.25)}
+  #fresh{background:rgba(255,255,255,.9);border:1.5px solid #74c0fc;color:#1864ab;font-weight:700}
+  /* Cartes teintees franches, une couleur par bloc, titre assorti */
+  .card{border:1px solid #ffffff;border-top:8px solid #6366f1;
+    box-shadow:0 12px 32px rgba(39,45,96,.20)}
+  .cmsg{background:#e0e7ff;background:linear-gradient(165deg,#eef2ff 0%,#c7d2fe 100%);border-top-color:#4f46e5}
+  .cwx{background:#ffedd5;background:linear-gradient(165deg,#fff7e6 0%,#fed7aa 100%);border-top-color:#f97316}
+  .cfete{background:#ffe4ec;background:linear-gradient(165deg,#fff0f6 0%,#fbcfe8 100%);border-top-color:#ec4899}
+  .clune{background:#ede9fe;background:linear-gradient(165deg,#f3e8ff 0%,#d8b4fe 100%);border-top-color:#9333ea}
+  .crugby{background:#dbeafe;background:linear-gradient(165deg,#e0f2fe 0%,#93c5fd 100%);border-top-color:#1d4ed8}
+  .card h2{font-weight:800}
+  .cmsg h2{color:#3730a3}.cwx h2{color:#9a3412}.cfete h2{color:#9d174d}
+  .clune h2{color:#6b21a8}.crugby h2{color:#1e3a8a}
+  .cmsg h2 .ic24{color:#4f46e5}.cwx h2 .ic24{color:#ea580c}
+  .cfete h2 .ic24{color:#db2777}.clune h2 .ic24{color:#9333ea}
+  .crugby h2 .ic24{color:#1d4ed8}
+  /* Messages : panneaux blancs sur lavande, boutons indigo->cyan */
+  .msg{background:#ffffff;border:2px solid #a5b4fc;box-shadow:0 6px 18px rgba(79,70,229,.16)}
+  .msg .from{color:#4338ca}
+  .play{background:#4f46e5;background:linear-gradient(120deg,#4f46e5,#06b6d4);
+    box-shadow:0 6px 16px rgba(79,70,229,.40)}
+  .keyform button{background:#4f46e5;background:linear-gradient(120deg,#4f46e5,#06b6d4)}
+  .keyform input{border:2px solid #818cf8;background:#ffffff}
+  /* Meteo : panneaux blancs et bleus sur peche, soleil ambre vif */
+  .wx-temp{color:#9a3412}
+  .wx-desc{color:#7c2d12;font-weight:600}
+  .wxphrase{color:#9a3412;font-weight:700}
+  .wx-meta div{color:#431407}.wx-meta div span{color:#9a3412;font-weight:700}
+  .wx-ico .ic24{color:#f59e0b}
+  .aprem{background:#ffffff;border:2px solid #fdba74;box-shadow:0 5px 14px rgba(249,115,22,.18)}
+  .aprem b{color:#c2410c}
+  .famwx{border-top:2px dashed #fb923c}
+  .fwt{color:#9a3412;font-weight:800}
+  .fwr{color:#431407}.fwr b{color:#c2410c}
+  .fcs{border-top:2px dashed #fb923c}
+  .fcs .r{border-bottom:1.5px dashed #fdba74;color:#431407}
+  .fcs .r .n{color:#9a3412;font-weight:700}
+  .fcs .r .p{color:#7c2d12}
+  .fcs .r .i .ic24,.fwr .fwi .ic24{color:#f59e0b}
+  .badge.frost{background:#38bdf8;color:#082f49}.badge.heat{background:#f97316;color:#ffffff}
+  /* Fetes : rose franc, Avent rouge et or */
+  .cfete .row{border-bottom:1.5px dashed #f9a8d4}
+  .cfete .row .tx{color:#500724}.cfete .row .tx small{color:#9d174d}
+  .cfete .row .ic .ic24{color:#db2777}
+  .row .cd{color:#ffffff;background:#6366f1;border-radius:999px;padding:2px 12px}
+  .cfete .row .cd{background:#db2777}
+  .ffete,.ffete b{color:#be185d}
+  .avt{color:#b91c1c;font-weight:800}
+  .avg span{background:#ffffff;color:#9d174d;border:1.5px solid #f9a8d4;font-weight:700}
+  .avg span.op{background:#fde68a;color:#92400e;border-color:#f59e0b}
+  .avg span.td{background:#dc2626;color:#ffffff;border-color:#dc2626;
+    box-shadow:0 0 14px rgba(220,38,38,.65)}
+  /* Lune et jardin : violet, ambre, vert franc */
+  .moon .mt b{color:#581c87}.moon .mt span{color:#6b21a8;font-weight:600}
+  .moon .mi .ic24{color:#d97706}
+  .tip{background:#bbf7d0;background:linear-gradient(140deg,#dcfce7,#86efac);
+    border:2px solid #22c55e;color:#052e16;box-shadow:0 5px 14px rgba(34,197,94,.25)}
+  .tip b{color:#15803d}
+  .fullmoon{background:#fde047;color:#713f12;border:2px solid #eab308;
+    box-shadow:0 5px 16px rgba(234,179,8,.45)}
+  /* Rugby : bleu de France franc, vert/rouge francs, actus vertes */
+  .rmatch{color:#172554}
+  .rwhen,.rnone{color:#1e40af;font-weight:600}
+  .rlab,.rsub{color:#1d4ed8;font-weight:800}
+  .rcd{background:#1d4ed8;background:linear-gradient(120deg,#1d4ed8,#06b6d4);
+    box-shadow:0 5px 14px rgba(29,78,216,.40)}
+  .rp{color:#172554}
+  .rr{background:#ffffff;border:1.5px solid #93c5fd;color:#172554}
+  .rr.win{background:#86efac;border-color:#22c55e}
+  .rr.loss{background:#fca5a5;border-color:#ef4444}
+  .rr small{color:#1e40af}
+  .news .row{border-bottom:1.5px dashed #60a5fa}
+  .news .row .tx{color:#172554}.news .row .tx small{color:#047857;font-weight:700}
+  .news .row .ic .ic24{color:#059669}
+  .news .go{color:#1d4ed8;font-weight:800}
+  /* Nuit : bleu nuit profond mais accents colores bien presents par bloc */
+  body.night{background:#0b1026 !important;background:linear-gradient(160deg,#0b1026 0%,#172554 60%,#1e1b4b 100%) !important;color:#eef2ff}
+  body.night:before{background:radial-gradient(640px 640px at 10% 4%, rgba(250,204,21,.16), transparent 60%),
+      radial-gradient(560px 560px at 92% 6%, rgba(96,165,250,.22), transparent 60%),
+      radial-gradient(620px 620px at 82% 96%, rgba(192,132,252,.18), transparent 60%)}
+  body.night header{background:rgba(23,37,84,.72);background:linear-gradient(100deg,rgba(49,46,129,.85),rgba(23,37,84,.65) 55%,rgba(76,29,149,.75));
+    box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 2px rgba(129,140,248,.45)}
+  body.night .clock .time{color:#fde68a;text-shadow:0 2px 10px rgba(250,204,21,.35)}
+  body.night .clock .date,body.night .dicton,body.night .sun{color:#c7d2fe}
+  body.night .saint{color:#eef2ff}body.night .saint b{color:#fdba74}
+  body.night .hello,body.night .hello .g,body.night .hello span{color:#fdba74;
+    text-shadow:0 2px 12px rgba(253,186,116,.40)}
+  body.night .card{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  body.night .cmsg{background:#1e1b4b;background:linear-gradient(165deg,#252061 0%,#312e81 100%);border-top-color:#818cf8}
+  body.night .cwx{background:#431407;background:linear-gradient(165deg,#4a1d08 0%,#7c2d12 100%);border-top-color:#fb923c}
+  body.night .cfete{background:#500724;background:linear-gradient(165deg,#5b0a2e 0%,#831843 100%);border-top-color:#f472b6}
+  body.night .clune{background:#3b0764;background:linear-gradient(165deg,#42107a 0%,#581c87 100%);border-top-color:#c084fc}
+  body.night .crugby{background:#172554;background:linear-gradient(165deg,#1e2a63 0%,#1e40af 100%);border-top-color:#60a5fa}
+  body.night .cmsg h2{color:#c7d2fe}body.night .cwx h2{color:#fed7aa}
+  body.night .cfete h2{color:#fbcfe8}body.night .clune h2{color:#e9d5ff}
+  body.night .crugby h2{color:#bfdbfe}
+  body.night .cmsg h2 .ic24{color:#a5b4fc}body.night .cwx h2 .ic24{color:#fdba74}
+  body.night .cfete h2 .ic24{color:#f9a8d4}body.night .clune h2 .ic24{color:#d8b4fe}
+  body.night .crugby h2 .ic24{color:#93c5fd}
+  body.night .msg{background:#1e2a5a;border-color:#6366f1}
+  body.night .msg .from{color:#a5b4fc}
+  body.night .keyform input{background:#141b3d;border-color:#6366f1;color:#eef2ff}
+  body.night .wx-temp{color:#fdba74}
+  body.night .wx-desc,body.night .wxphrase{color:#fed7aa}
+  body.night .wx-meta div{color:#ffedd5}body.night .wx-meta div span{color:#fdba74}
+  body.night .aprem{background:#2a1503;border-color:#ea580c}
+  body.night .aprem b{color:#fdba74}
+  body.night .famwx{border-top-color:#c2410c}
+  body.night .fwt{color:#fdba74}body.night .fwr{color:#ffedd5}body.night .fwr b{color:#fdba74}
+  body.night .fcs{border-top-color:#c2410c}
+  body.night .fcs .r{border-bottom-color:#9a3412;color:#ffedd5}
+  body.night .fcs .r .n,body.night .fcs .r .p{color:#fdba74}
+  body.night .cfete .row{border-bottom-color:#9d174d}
+  body.night .cfete .row .tx{color:#fdf2f8}body.night .cfete .row .tx small{color:#f9a8d4}
+  body.night .avg span{background:#3b0a24;color:#fbcfe8;border-color:#9d174d}
+  body.night .avg span.op{background:#453208;color:#fde68a;border-color:#b45309}
+  body.night .moon .mt b{color:#f3e8ff}body.night .moon .mt span{color:#d8b4fe}
+  body.night .tip{background:#052e16;background:linear-gradient(140deg,#064e2b,#14532d);
+    border-color:#22c55e;color:#dcfce7}
+  body.night .tip b{color:#86efac}
+  body.night .fullmoon{background:#713f12;color:#fde68a;border-color:#eab308}
+  body.night .rmatch{color:#eff6ff}
+  body.night .rwhen,body.night .rnone{color:#bfdbfe}
+  body.night .rlab,body.night .rsub{color:#93c5fd}
+  body.night .rp{color:#eff6ff}
+  body.night .rr{background:#16235c;border-color:#3b82f6;color:#eff6ff}
+  body.night .rr.win{background:#14532d;border-color:#22c55e}
+  body.night .rr.loss{background:#7f1d1d;border-color:#ef4444}
+  body.night .rr small{color:#bfdbfe}
+  body.night .news .row{border-bottom-color:#2563eb}
+  body.night .news .row .tx{color:#eff6ff}body.night .news .row .tx small{color:#6ee7b7}
+  body.night .navbtn.refbtn{background:#2a1503;color:#fdba74;border-color:#f97316}
+  body.night #fresh{background:rgba(23,37,84,.92);border-color:#60a5fa;color:#bfdbfe}
+  @media(max-height:760px){header .hello{font-size:40px}}
 </style>
 </head>
 <body>
