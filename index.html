@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#b45309">
+<meta name="theme-color" content="#2f6fdb">
 <link rel="icon" sizes="192x192" href="icon-192.png">
 <title>Tableau de bord familial</title>
 <style>
@@ -291,12 +291,7 @@
   .news .row{padding:5px 0}.news .row .tx{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .news .row .tx small{font-size:14px}
   .foot{display:none}
-  /* Decisions Benoit 2026-12-20 : salutation contrastee, flocons adoucis, fraicheur/hors-ligne, plus de messages */
-  header .hello{color:#1e2a78;text-shadow:0 1px 3px rgba(30,42,120,.25)}
-  .hello span{color:#c2410c}
-  .hello .g{color:#1e2a78}
-  body.night .hello,body.night .hello .g{color:#c7cdf5}
-  body.night .hello span{color:#fdba74}
+  /* Decisions Benoit 2026-12-20 : flocons adoucis, fraicheur/hors-ligne, plus de messages */
   #decor span{opacity:.45}
   body.night #decor span{opacity:.4}
   #fresh{position:fixed;right:14px;bottom:12px;z-index:40;pointer-events:none;font-size:15px;color:#374151;
@@ -331,125 +326,7 @@
   #backpill{display:none;position:fixed;left:50%;bottom:18px;z-index:76;transform:translateX(-50%);pointer-events:none;
     background:rgba(17,24,39,.88);color:#fff;border-radius:999px;padding:9px 22px;font-size:20px;font-weight:700}
 
-  /* ===== Refonte design 2026-12-20 : produit fini, palette chaude restreinte =====
-     Encre #1c2430, texte secondaire #55606e, accent terracotta #b45309,
-     fond creme #f7f3ec, cartes #fffdf9, bordures #e8e0d2, sauge #3e7c59. */
-  .ic24{display:inline-block;vertical-align:-4px}
-  .card h2 .ic24{color:#b45309;margin-right:8px}
-  body.night .card h2 .ic24{color:#f0b27a}
-  .navbtn .ic24{vertical-align:-5px;margin-right:7px}
-  .navbtn.refbtn .ic24{margin-right:0}
-  .row .ic .ic24{color:#b45309}
-  body.night .row .ic .ic24{color:#f0b27a}
-  .news .row .ic .ic24{color:#3e7c59}
-  body.night .news .row .ic .ic24{color:#8fd0ab}
-  .wx-ico .ic24{color:#b45309}
-  body.night .wx-ico .ic24{color:#f0b27a}
-  .fcs .r .i .ic24,.fwr .fwi .ic24{color:#8a6d3b;vertical-align:-3px}
-  body.night .fcs .r .i .ic24,body.night .fwr .fwi .ic24{color:#d8c08a}
-  .moon .mi .ic24{color:#b45309}
-  body.night .moon .mi .ic24{color:#f0d9a8}
-  .play .ic24{vertical-align:-4px;margin-right:8px}
-  .sun .ic24{color:#b45309;vertical-align:-3px}
-  body.night .sun .ic24{color:#f0b27a}
-  .livedot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#c0392b;margin-right:7px;vertical-align:1px}
 
-  /* --- Typographie sobre : salutation sans ecriture manuscrite, hierarchie nette --- */
-  body{font-family:Roboto,"Segoe UI",Arial,sans-serif;color:#1c2430}
-  header .hello{font-family:Roboto,"Segoe UI",Arial,sans-serif;font-weight:700;font-size:3.1vw;
-    letter-spacing:-.01em;color:#1c2430;text-shadow:none;line-height:1.15}
-  .hello .g{color:#1c2430}
-  .hello span{color:#b45309;padding:0}
-  body.night .hello,body.night .hello .g{color:#e8ecf4}
-  body.night .hello span{color:#f0b27a}
-  .clock .time{font-weight:800;letter-spacing:-.02em}
-  .clock .date{color:#55606e;font-weight:500}
-  .saint{color:#1c2430}.saint b{color:#b45309}
-  .dicton{color:#55606e}
-  .sun{color:#55606e}
-  body.night .clock .date,body.night .dicton,body.night .sun{color:#a7b0c2}
-  body.night .saint{color:#e8ecf4}body.night .saint b{color:#f0b27a}
-  .ffete,body.night .ffete{color:#b04a5a}.ffete b{color:#b04a5a}
-  body.night .ffete,body.night .ffete b{color:#e8a7b2}
-  .card h2{font-size:15px;letter-spacing:.14em;color:#55606e;font-weight:700}
-  body.night .card h2{color:#a7b0c2}
-  .fwt,.rlab,.rsub{font-size:13px;letter-spacing:.14em;color:#55606e}
-  body.night .fwt,body.night .rlab,body.night .rsub{color:#a7b0c2}
-  .bday .bdt b{font-family:Roboto,"Segoe UI",Arial,sans-serif;font-weight:800;font-size:42px}
-  #msg.many .bday .bdt b{font-size:34px}
-  /* --- Palette : fond creme, ciel adouci, accent unique --- */
-  body{background-color:#f7f3ec}
-  body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(217,164,65,.14), transparent 60%),
-      radial-gradient(560px 560px at 88% 6%, rgba(62,124,89,.10), transparent 60%),
-      radial-gradient(620px 620px at 78% 92%, rgba(188,88,55,.08), transparent 60%)}
-  html.sky-dawn body{background-color:#f8efe9} html.sky-day body{background-color:#f4f1e9}
-  html.sky-dusk body{background-color:#f7ece4} html.sky-eve body{background-color:#eceaf2}
-  html.sky-dawn body:before{background:radial-gradient(640px 640px at 10% 6%, rgba(232,167,178,.20), transparent 60%),radial-gradient(560px 560px at 90% 8%, rgba(240,178,122,.18), transparent 60%)}
-  html.sky-dusk body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(188,88,55,.16), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(138,75,124,.12), transparent 60%)}
-  html.sky-eve body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(79,90,168,.16), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(53,112,143,.12), transparent 60%)}
-  body.night{background-color:#10151f !important;color:#e8ecf4}
-  body.night:before{opacity:.18}
-  /* --- Cartes : finition homogene --- */
-  .card{background:#fffdf9;border:1px solid #e8e0d2;border-radius:20px;padding:14px 18px;
-    box-shadow:0 6px 24px rgba(60,45,25,.07)}
-  body.night .card{background:#1a2130;border-color:#2a3448;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-  .grid{margin:-6px}.card{margin:6px}
-  .cmsg{width:calc(57% - 12px);height:calc(58% - 12px)}
-  .cwx{width:calc(43% - 12px);height:calc(58% - 12px)}
-  .cfete{width:calc(28.5% - 12px);height:calc(42% - 12px)}
-  .clune{width:calc(28.5% - 12px);height:calc(42% - 12px)}
-  .crugby{width:calc(43% - 12px);height:calc(42% - 12px)}
-  .aprem,.fc .d{background:#f6f1e8;border-color:#e8e0d2;border-radius:14px}
-  .aprem b{color:#8a4b12}
-  body.night .aprem,body.night .fc .d{background:#222b3d;border-color:#2e3a52}
-  body.night .aprem b{color:#f0d9a8}
-  .tip{background:#eef4ee;border-radius:14px}
-  .tip b{color:#2f6247}
-  body.night .tip{background:#1c2b24}body.night .tip b{color:#8fd0ab}
-  .msg{background:#f6f1e8;border-color:#e8e0d2;border-radius:16px}
-  .msg .from{color:#b45309}
-  body.night .msg{background:#222b3d;border-color:#2e3a52}
-  .row{border-bottom:1px solid #efe8da}
-  body.night .row{border-bottom-color:#2a3448}
-  .row .cd{color:#b45309}
-  body.night .row .cd{color:#f0b27a}
-  .fcs{border-top:1px solid #efe8da}
-  .fcs .r{border-bottom:1px solid #efe8da}
-  body.night .fcs,body.night .fcs .r{border-color:#2a3448}
-  .famwx{border-top:1px solid #efe8da}
-  body.night .famwx{border-top-color:#2a3448}
-  .rp{border-bottom:1px solid #efe8da}
-  body.night .rp{border-bottom-color:#2a3448}
-  .rsub{border-top:1px solid #efe8da}
-  body.night .rsub{border-top-color:#2a3448}
-  .rr{background:#f6f1e8;border-radius:12px}
-  .rr.win{background:#e9f4ec}.rr.loss{background:#faecee}
-  body.night .rr{background:#222b3d}body.night .rr.win{background:#1e3329}body.night .rr.loss{background:#3a2329}
-  .rcd{background:#3e7c59}
-  .badge.frost{background:#e8f2f7;color:#2c5a75}.badge.heat{background:#fbeee8;color:#9a3d1e}
-  .err{color:#b45309}
-  .fullmoon{background:#faf3dd;color:#6b5410;border-radius:12px}
-  body.night .fullmoon{background:#38301a;color:#f0d9a8}
-  .avt{color:#9a3d1e}
-  .avg span{background:#f3e9dc;color:#7a5a2e;border-radius:7px}
-  .avg span.op{background:#e9f4ec;color:#2f6247}
-  .avg span.td{background:#b45309;color:#fff;box-shadow:0 4px 14px rgba(180,83,9,.35)}
-  body.night .avg span{background:#2a2f3d;color:#d8c08a}body.night .avg span.op{background:#1e3329;color:#8fd0ab}
-  .mitem{border-radius:16px}
-  .mitem.bday{background:#b04a5a;background:linear-gradient(120deg,#b04a5a,#bc5837 60%,#d9a441);
-    box-shadow:0 8px 24px rgba(176,74,90,.28)}
-  /* --- Boutons : accent plein, secondaire en contour --- */
-  .navbtn{background:#b45309;background:linear-gradient(120deg,#bc5837,#b45309);border-radius:999px;
-    box-shadow:0 4px 14px rgba(180,83,9,.28);font-weight:700}
-  .navbtn.refbtn{background:#fffdf9;color:#b45309;border:1.5px solid #e0cdb2;box-shadow:none}
-  body.night .navbtn.refbtn{background:#1a2130;color:#f0b27a;border-color:#3a465f}
-  .navbtn.refbtn.spinning .ic24{-webkit-animation:spin 1s linear infinite;animation:spin 1s linear infinite}
-  .play{background:#b45309;font-weight:700;box-shadow:0 4px 14px rgba(180,83,9,.25)}
-  .keyform button{background:#b45309}
-  .keyform input{border-color:#e0cdb2;background:#fffdf9}
-  #fresh{background:rgba(255,253,249,.92);border-color:#e8e0d2;color:#55606e;box-shadow:0 4px 14px rgba(60,45,25,.08)}
-  body.night #fresh{background:rgba(26,33,48,.92);color:#a7b0c2;border-color:#2a3448}
-  #netbadge{background:#b03a2e}
   /* --- Transitions douces (opacity/transform uniquement) --- */
   .card,header .hello,.clock .date,.saint,.dicton,.sun,.aprem,.tip,.msg,.rr,.row .cd{
     -webkit-transition:background-color .7s,color .7s,border-color .7s;
@@ -466,6 +343,7 @@
     html,body{overflow:auto}
   }
 
+
   /* ===== Correctif debordement 2026-12-20 : hauteurs adaptatives (vh/clamp) =====
      Cause : cartes en % de hauteur mais contenu en px fixes calcule trop grand
      (meteo ~429px pour ~360px utiles a 1280x800, rugby ~332px pour ~249px),
@@ -476,7 +354,7 @@
   header{padding:0 4px 4px}
   .saint,.dicton{line-height:1.18}
   .wrap{max-width:1680px;margin:0 auto}
-  header .hello{font-size:clamp(32px,3.1vw,44px)}
+  header .hello{font-size:clamp(38px,3.7vw,54px)}
   .clock .time{font-size:clamp(48px,7vh,64px)}
   .clock .date{font-size:clamp(17px,2.6vh,23px)}
   .sun{font-size:clamp(14px,2.1vh,18px)}
@@ -496,7 +374,7 @@
   #msg.many .mitem .body{font-size:clamp(27px,3.75vh,34px)}
   /* Meteo : tient dans la carte, previsions poussees en bas si place libre */
   .wx-temp{font-size:clamp(52px,7.75vh,68px)}
-  .wx-ico .ic24{width:clamp(52px,7.75vh,68px);height:auto}
+  .wx-ico{font-size:clamp(52px,7.75vh,68px)}
   .wx-desc{font-size:clamp(16px,2.4vh,21px)}
   .wxphrase{font-size:clamp(14px,2vh,19px);margin:3px 0 1px;line-height:1.2}
   .wx-meta{margin-top:4px}
@@ -517,7 +395,7 @@
   .row .tx{font-size:clamp(15px,2.3vh,20px)}
   .row .tx small{font-size:clamp(12px,1.9vh,16px)}
   .row .cd{font-size:clamp(14px,2.1vh,18px)}
-  .moon .mi .ic24{width:clamp(38px,5.7vh,52px);height:auto}
+  .moon .mi{font-size:clamp(38px,5.7vh,52px)}
   .moon .mt b{font-size:clamp(16px,2.4vh,21px)}
   .moon .mt span{font-size:clamp(13px,2vh,17px)}
   .tip{margin-top:7px;padding:clamp(6px,1.1vh,10px) 12px;font-size:clamp(14px,2.1vh,18px);line-height:1.28}
@@ -552,13 +430,13 @@
   @media(max-height:760px){
     body{padding:6px 10px}
     .clock .time{font-size:44px}.clock .date{font-size:16px}.sun{font-size:13px}
-    header .hello{font-size:29px}
+    header .hello{font-size:36px}
     .navbtn{font-size:14px;padding:5px 14px;margin-bottom:3px}
     .saint{font-size:14px}.dicton{font-size:13px;margin-top:1px}
     #fresh{font-size:11px;margin-top:3px}
     .card{padding:8px 13px}
     .card h2{font-size:12px;margin-bottom:3px}
-    .wx-temp{font-size:46px}.wx-ico .ic24{width:46px}
+    .wx-temp{font-size:46px}.wx-ico{font-size:46px}
     .wx-desc{font-size:14px}.wxphrase{font-size:13px}
     .wx-meta div{font-size:14px}.wx-meta div span{font-size:11px}
     .aprem{font-size:13px;padding:4px 10px}
@@ -580,271 +458,19 @@
     .cmsg,.cwx,.cfete,.clune,.crugby{height:auto;min-height:0}
   }
 
-  /* ===== Retour Benoit 2026-12-20 : couleurs gaies + ecriture manuscrite =====
-     La refonte "produit fini" etait trop sobre (2 couleurs). On revient a
-     l'esprit colore de l'original, en gardant structure 1 ecran, correctif
-     debordement, icones SVG (colorees par bloc), finition et transitions.
-     Salutation : Great Vibes, UNE seule couleur soutenue, pas d'alternance. */
-  header .hello{font-family:"Great Vibes",cursive;font-weight:400;
-    font-size:clamp(42px,4.6vw,64px);line-height:1.08;letter-spacing:0;
-    color:#c2410c;text-shadow:0 2px 6px rgba(194,65,12,.18)}
-  .hello .g,.hello span{color:#c2410c;padding:0 .06em}
-  body.night .hello,body.night .hello .g,body.night .hello span{color:#fdba74;text-shadow:none}
-  @media(max-height:760px){header .hello{font-size:40px}}
-  /* Fond et ciel colores comme l'original */
-  body{background-color:#eef1f8;color:#1a1f36}
-  body:before{background:radial-gradient(600px 600px at 12% 8%, rgba(99,102,241,.20), transparent 60%),
-      radial-gradient(560px 560px at 88% 6%, rgba(16,185,129,.16), transparent 60%),
-      radial-gradient(620px 620px at 78% 92%, rgba(249,115,22,.14), transparent 60%)}
-  html.sky-dawn body{background-color:#fbeef0} html.sky-day body{background-color:#e8f1fb}
-  html.sky-dusk body{background-color:#f8ece6} html.sky-eve body{background-color:#e6e8f7}
-  html.sky-dawn body:before{background:radial-gradient(640px 640px at 10% 6%, rgba(251,146,160,.30), transparent 60%),radial-gradient(560px 560px at 90% 8%, rgba(253,186,116,.27), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(167,139,250,.16), transparent 60%)}
-  html.sky-dusk body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(249,115,22,.28), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(236,72,153,.24), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(124,58,237,.20), transparent 60%)}
-  html.sky-eve body:before{background:radial-gradient(640px 640px at 12% 8%, rgba(79,70,229,.28), transparent 60%),radial-gradient(560px 560px at 88% 6%, rgba(30,64,175,.24), transparent 60%),radial-gradient(620px 620px at 78% 92%, rgba(147,51,234,.16), transparent 60%)}
-  .clock .date,.dicton,.sun{color:#4b5563}
-  .saint{color:#1a1f36}.saint b{color:#f97316}
-  .sun .ic24{color:#f59e0b}
-  /* Cartes blanches, bordure coloree en haut selon le bloc */
-  .card{background:#ffffff;border:1px solid #e7ecf5;border-top:6px solid #6366f1;
-    box-shadow:0 10px 30px rgba(39,45,96,.10)}
-  .cmsg{border-top-color:#6366f1} .cwx{border-top-color:#f97316}
-  .cfete{border-top-color:#ec4899} .clune{border-top-color:#a855f7}
-  .crugby{border-top-color:#1d4ed8}
-  .card h2{color:#4b5563}
-  .cmsg h2 .ic24{color:#6366f1} .cwx h2 .ic24{color:#f97316}
-  .cfete h2 .ic24{color:#ec4899} .clune h2 .ic24{color:#a855f7}
-  .crugby h2 .ic24{color:#1d4ed8}
-  /* Messages : indigo, expediteurs vifs (palette JS restauree) */
-  .msg{background:#eef6ff;border-color:#d9e8fb}.msg .from{color:#6366f1}
-  .play{background:#6366f1;box-shadow:0 4px 14px rgba(99,102,241,.35)}
-  .keyform button{background:#6366f1}
-  .keyform input{border-color:#c9d3ea;background:#ffffff}
-  .mitem.bday{background:#e11d74;background:linear-gradient(120deg,#ec4899,#f97316 55%,#facc15);
-    box-shadow:0 8px 24px rgba(236,72,153,.35)}
-  .bday .bdt b{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px}
-  #msg.many .bday .bdt b{font-size:42px}
-  /* Meteo : orange soleil, panneaux bleus */
-  .wx-ico .ic24{color:#f97316}
-  .aprem{background:#fff1e6;border-color:#fed7aa}.aprem b{color:#c2410c}
-  .fcs .r .i .ic24,.fwr .fwi .ic24{color:#f59e0b}
-  .badge.frost{background:#e3f0fb;color:#215d96}.badge.heat{background:#fde7df;color:#b23c17}
-  .err{color:#f97316}
-  /* Fetes : rose et rouge de l'Avent */
-  .cfete .row .ic .ic24{color:#ec4899}
-  .row .cd{color:#6366f1}
-  .ffete,.ffete b{color:#db2777}
-  .avt{color:#b91c1c}
-  .avg span{background:#fee2e2;color:#991b1b}
-  .avg span.op{background:#fef3c7;color:#92400e}
-  .avg span.td{background:#dc2626;color:#fff;box-shadow:0 0 10px rgba(220,38,38,.6)}
-  /* Lune et jardin : violet, ambre, vert */
-  .moon .mi .ic24{color:#ca8a04}
-  .tip{background:#effaf3}.tip b{color:#0f7a43}
-  .fullmoon{background:#fef9c3;color:#713f12}
-  /* Rugby : bleu de France, vert victoire, rouge defaite */
-  .rcd{background:#1d4ed8}
-  .rr{background:#f3f4f6}.rr.win{background:#dcfce7}.rr.loss{background:#fee2e2}
-  .news .row .ic .ic24{color:#10b981}
-  /* Boutons : degrade indigo -> emeraude de l'original */
-  .navbtn{background:#6366f1;background:linear-gradient(120deg,#6366f1,#10b981);
-    box-shadow:0 4px 14px rgba(99,102,241,.35)}
-  .navbtn.refbtn{background:#ffffff;color:#6366f1;border:1.5px solid #c7d2fe}
-  #fresh{background:rgba(255,255,255,.92);border-color:#d7deee;color:#4b5563}
-  #netbadge{background:#b91c1c}
-  /* Nuit : fond bleu nuit, accents colores mais doux, lisibles */
-  body.night{background-color:#0e1424 !important;color:#e6e9f2}
-  body.night .card{background:#182036;border-color:#26304d;box-shadow:none}
-  body.night .cmsg{border-top-color:#818cf8} body.night .cwx{border-top-color:#fb923c}
-  body.night .cfete{border-top-color:#f472b6} body.night .clune{border-top-color:#c084fc}
-  body.night .crugby{border-top-color:#60a5fa}
+  /* ===== Retour au design d'origine (decision Benoit 2026-12-20) =====
+     Identite visuelle de main restauree ; seuls la grille un ecran, le
+     correctif debordement et les nouvelles fonctions sont conserves.
+     Les nouveaux elements sont habilles dans le style d'origine. */
+  .card{border-radius:22px;box-shadow:0 10px 30px rgba(39,45,96,.08)}
+  body.night .card{box-shadow:none}
+  .card h2{letter-spacing:.10em;color:#6b7280}
   body.night .card h2{color:#aab2c8}
-  body.night .cmsg h2 .ic24{color:#a5b4fc} body.night .cwx h2 .ic24{color:#fdba74}
-  body.night .cfete h2 .ic24{color:#f9a8d4} body.night .clune h2 .ic24{color:#d8b4fe}
-  body.night .crugby h2 .ic24{color:#93c5fd}
-  body.night .clock .date,body.night .dicton,body.night .sun{color:#aab2c8}
-  body.night .saint{color:#e6e9f2}body.night .saint b{color:#fdba74}
-  body.night .sun .ic24{color:#fbbf24}
-  body.night .wx-ico .ic24{color:#fdba74}
-  body.night .aprem{background:#2a2118;border-color:#4a3520}body.night .aprem b{color:#fdba74}
-  body.night .fcs .r .i .ic24,body.night .fwr .fwi .ic24{color:#fcd34d}
-  body.night .msg{background:#1d2a4a;border-color:#2c3c66}body.night .msg .from{color:#a5b4fc}
-  body.night .cfete .row .ic .ic24{color:#f9a8d4}
-  body.night .row .cd{color:#a5b4fc}
-  body.night .ffete,body.night .ffete b{color:#f9a8d4}
-  body.night .avg span{background:#3b1d24;color:#fecaca}
-  body.night .avg span.op{background:#3a3220;color:#fde68a}
-  body.night .moon .mi .ic24{color:#fde68a}
-  body.night .tip{background:#173226}body.night .tip b{color:#7fe0aa}
-  body.night .fullmoon{background:#3a3520;color:#fde68a}
-  body.night .rr{background:#1c2438}body.night .rr.win{background:#14352a}body.night .rr.loss{background:#3b1d24}
-  body.night .news .row .ic .ic24{color:#6ee7b7}
-  body.night .navbtn.refbtn{background:#182036;color:#a5b4fc;border-color:#2c3c66}
-  body.night #fresh{background:rgba(24,32,54,.92);color:#aab2c8;border-color:#2c3757}
-
-  /* ===== Retour Benoit 2026-12-20 (2) : BEAUCOUP plus de couleurs =====
-     "C'est nul, pas assez de couleurs" : les cartes blanches a bordure
-     coloree restent trop sages. On passe a des cartes TEINTEES franches,
-     un en-tete en degrade de ciel, des panneaux internes colores.
-     Aucune taille ni hauteur modifiee : uniquement fonds, bordures, textes. */
-  /* Ciel franchement colore selon le moment de la journee */
-  body{background:#bfe3ff;background:linear-gradient(160deg,#a5d8ff 0%,#d0ebff 45%,#d3f9d8 100%)}
-  html.sky-dawn body{background:#ffd6e0;background:linear-gradient(160deg,#ffc2d4 0%,#ffe5b4 55%,#fff3bf 100%)}
-  html.sky-day body{background:#bfe3ff;background:linear-gradient(160deg,#74c0fc 0%,#a5d8ff 45%,#b2f2bb 100%)}
-  html.sky-dusk body{background:#ffd8a8;background:linear-gradient(160deg,#ffa94d 0%,#ff8787 55%,#da77f2 100%)}
-  html.sky-eve body{background:#c5c8f5;background:linear-gradient(160deg,#9775fa 0%,#748ffc 55%,#66d9e8 100%)}
-  body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,212,59,.35), transparent 60%),
-      radial-gradient(560px 560px at 92% 6%, rgba(240,101,149,.28), transparent 60%),
-      radial-gradient(620px 620px at 82% 96%, rgba(32,201,151,.26), transparent 60%),
-      radial-gradient(520px 520px at 6% 96%, rgba(116,143,252,.28), transparent 60%)}
-  html.sky-dawn body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,146,43,.38), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(240,101,149,.34), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(255,212,59,.30), transparent 60%)}
-  html.sky-dusk body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(255,212,59,.34), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(190,75,219,.30), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(255,107,107,.30), transparent 60%)}
-  html.sky-eve body:before{background:radial-gradient(640px 640px at 10% 4%, rgba(151,117,250,.36), transparent 60%),radial-gradient(560px 560px at 92% 6%, rgba(77,171,247,.32), transparent 60%),radial-gradient(620px 620px at 82% 96%, rgba(240,101,149,.24), transparent 60%)}
-  /* En-tete : panneau en degrade de ciel, meme hauteur qu'avant */
-  header{background:rgba(255,255,255,.55);background:linear-gradient(100deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 55%,rgba(255,255,255,.65));
-    border-radius:20px;padding:0 16px 4px;box-shadow:0 8px 24px rgba(39,45,96,.14),inset 0 0 0 2px rgba(255,255,255,.65)}
-  .clock .time{color:#1e2a78;text-shadow:0 2px 0 rgba(255,255,255,.7)}
-  .clock .date{color:#2b3a67;font-weight:600}
-  .dicton,.sun{color:#37415c}
-  .saint{color:#1a1f36}.saint b{color:#e8590c}
-  header .hello{color:#d9480f;text-shadow:0 2px 0 rgba(255,255,255,.75),0 4px 14px rgba(217,72,15,.25)}
-  .hello .g,.hello span{color:#d9480f}
-  .navbtn{background:#6366f1;background:linear-gradient(120deg,#4f46e5,#06b6d4 55%,#10b981);
-    box-shadow:0 6px 18px rgba(79,70,229,.40)}
-  .navbtn.refbtn{background:#fff7e6;color:#e8590c;border:2px solid #ffa94d;box-shadow:0 4px 12px rgba(232,89,12,.25)}
-  #fresh{background:rgba(255,255,255,.9);border:1.5px solid #74c0fc;color:#1864ab;font-weight:700}
-  /* Cartes teintees franches, une couleur par bloc, titre assorti */
-  .card{border:1px solid #ffffff;border-top:8px solid #6366f1;
-    box-shadow:0 12px 32px rgba(39,45,96,.20)}
-  .cmsg{background:#e0e7ff;background:linear-gradient(165deg,#eef2ff 0%,#c7d2fe 100%);border-top-color:#4f46e5}
-  .cwx{background:#ffedd5;background:linear-gradient(165deg,#fff7e6 0%,#fed7aa 100%);border-top-color:#f97316}
-  .cfete{background:#ffe4ec;background:linear-gradient(165deg,#fff0f6 0%,#fbcfe8 100%);border-top-color:#ec4899}
-  .clune{background:#ede9fe;background:linear-gradient(165deg,#f3e8ff 0%,#d8b4fe 100%);border-top-color:#9333ea}
-  .crugby{background:#dbeafe;background:linear-gradient(165deg,#e0f2fe 0%,#93c5fd 100%);border-top-color:#1d4ed8}
-  .card h2{font-weight:800}
-  .cmsg h2{color:#3730a3}.cwx h2{color:#9a3412}.cfete h2{color:#9d174d}
-  .clune h2{color:#6b21a8}.crugby h2{color:#1e3a8a}
-  .cmsg h2 .ic24{color:#4f46e5}.cwx h2 .ic24{color:#ea580c}
-  .cfete h2 .ic24{color:#db2777}.clune h2 .ic24{color:#9333ea}
-  .crugby h2 .ic24{color:#1d4ed8}
-  /* Messages : panneaux blancs sur lavande, boutons indigo->cyan */
-  .msg{background:#ffffff;border:2px solid #a5b4fc;box-shadow:0 6px 18px rgba(79,70,229,.16)}
-  .msg .from{color:#4338ca}
-  .play{background:#4f46e5;background:linear-gradient(120deg,#4f46e5,#06b6d4);
-    box-shadow:0 6px 16px rgba(79,70,229,.40)}
-  .keyform button{background:#4f46e5;background:linear-gradient(120deg,#4f46e5,#06b6d4)}
-  .keyform input{border:2px solid #818cf8;background:#ffffff}
-  /* Meteo : panneaux blancs et bleus sur peche, soleil ambre vif */
-  .wx-temp{color:#9a3412}
-  .wx-desc{color:#7c2d12;font-weight:600}
-  .wxphrase{color:#9a3412;font-weight:700}
-  .wx-meta div{color:#431407}.wx-meta div span{color:#9a3412;font-weight:700}
-  .wx-ico .ic24{color:#f59e0b}
-  .aprem{background:#ffffff;border:2px solid #fdba74;box-shadow:0 5px 14px rgba(249,115,22,.18)}
-  .aprem b{color:#c2410c}
-  .famwx{border-top:2px dashed #fb923c}
-  .fwt{color:#9a3412;font-weight:800}
-  .fwr{color:#431407}.fwr b{color:#c2410c}
-  .fcs{border-top:2px dashed #fb923c}
-  .fcs .r{border-bottom:1.5px dashed #fdba74;color:#431407}
-  .fcs .r .n{color:#9a3412;font-weight:700}
-  .fcs .r .p{color:#7c2d12}
-  .fcs .r .i .ic24,.fwr .fwi .ic24{color:#f59e0b}
-  .badge.frost{background:#38bdf8;color:#082f49}.badge.heat{background:#f97316;color:#ffffff}
-  /* Fetes : rose franc, Avent rouge et or */
-  .cfete .row{border-bottom:1.5px dashed #f9a8d4}
-  .cfete .row .tx{color:#500724}.cfete .row .tx small{color:#9d174d}
-  .cfete .row .ic .ic24{color:#db2777}
-  .row .cd{color:#ffffff;background:#6366f1;border-radius:999px;padding:2px 12px}
-  .cfete .row .cd{background:#db2777}
-  .ffete,.ffete b{color:#be185d}
-  .avt{color:#b91c1c;font-weight:800}
-  .avg span{background:#ffffff;color:#9d174d;border:1.5px solid #f9a8d4;font-weight:700}
-  .avg span.op{background:#fde68a;color:#92400e;border-color:#f59e0b}
-  .avg span.td{background:#dc2626;color:#ffffff;border-color:#dc2626;
-    box-shadow:0 0 14px rgba(220,38,38,.65)}
-  /* Lune et jardin : violet, ambre, vert franc */
-  .moon .mt b{color:#581c87}.moon .mt span{color:#6b21a8;font-weight:600}
-  .moon .mi .ic24{color:#d97706}
-  .tip{background:#bbf7d0;background:linear-gradient(140deg,#dcfce7,#86efac);
-    border:2px solid #22c55e;color:#052e16;box-shadow:0 5px 14px rgba(34,197,94,.25)}
-  .tip b{color:#15803d}
-  .fullmoon{background:#fde047;color:#713f12;border:2px solid #eab308;
-    box-shadow:0 5px 16px rgba(234,179,8,.45)}
-  /* Rugby : bleu de France franc, vert/rouge francs, actus vertes */
-  .rmatch{color:#172554}
-  .rwhen,.rnone{color:#1e40af;font-weight:600}
-  .rlab,.rsub{color:#1d4ed8;font-weight:800}
-  .rcd{background:#1d4ed8;background:linear-gradient(120deg,#1d4ed8,#06b6d4);
-    box-shadow:0 5px 14px rgba(29,78,216,.40)}
-  .rp{color:#172554}
-  .rr{background:#ffffff;border:1.5px solid #93c5fd;color:#172554}
-  .rr.win{background:#86efac;border-color:#22c55e}
-  .rr.loss{background:#fca5a5;border-color:#ef4444}
-  .rr small{color:#1e40af}
-  .news .row{border-bottom:1.5px dashed #60a5fa}
-  .news .row .tx{color:#172554}.news .row .tx small{color:#047857;font-weight:700}
-  .news .row .ic .ic24{color:#059669}
-  .news .go{color:#1d4ed8;font-weight:800}
-  /* Nuit : bleu nuit profond mais accents colores bien presents par bloc */
-  body.night{background:#0b1026 !important;background:linear-gradient(160deg,#0b1026 0%,#172554 60%,#1e1b4b 100%) !important;color:#eef2ff}
-  body.night:before{background:radial-gradient(640px 640px at 10% 4%, rgba(250,204,21,.16), transparent 60%),
-      radial-gradient(560px 560px at 92% 6%, rgba(96,165,250,.22), transparent 60%),
-      radial-gradient(620px 620px at 82% 96%, rgba(192,132,252,.18), transparent 60%)}
-  body.night header{background:rgba(23,37,84,.72);background:linear-gradient(100deg,rgba(49,46,129,.85),rgba(23,37,84,.65) 55%,rgba(76,29,149,.75));
-    box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 2px rgba(129,140,248,.45)}
-  body.night .clock .time{color:#fde68a;text-shadow:0 2px 10px rgba(250,204,21,.35)}
-  body.night .clock .date,body.night .dicton,body.night .sun{color:#c7d2fe}
-  body.night .saint{color:#eef2ff}body.night .saint b{color:#fdba74}
-  body.night .hello,body.night .hello .g,body.night .hello span{color:#fdba74;
-    text-shadow:0 2px 12px rgba(253,186,116,.40)}
-  body.night .card{border-color:rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.45)}
-  body.night .cmsg{background:#1e1b4b;background:linear-gradient(165deg,#252061 0%,#312e81 100%);border-top-color:#818cf8}
-  body.night .cwx{background:#431407;background:linear-gradient(165deg,#4a1d08 0%,#7c2d12 100%);border-top-color:#fb923c}
-  body.night .cfete{background:#500724;background:linear-gradient(165deg,#5b0a2e 0%,#831843 100%);border-top-color:#f472b6}
-  body.night .clune{background:#3b0764;background:linear-gradient(165deg,#42107a 0%,#581c87 100%);border-top-color:#c084fc}
-  body.night .crugby{background:#172554;background:linear-gradient(165deg,#1e2a63 0%,#1e40af 100%);border-top-color:#60a5fa}
-  body.night .cmsg h2{color:#c7d2fe}body.night .cwx h2{color:#fed7aa}
-  body.night .cfete h2{color:#fbcfe8}body.night .clune h2{color:#e9d5ff}
-  body.night .crugby h2{color:#bfdbfe}
-  body.night .cmsg h2 .ic24{color:#a5b4fc}body.night .cwx h2 .ic24{color:#fdba74}
-  body.night .cfete h2 .ic24{color:#f9a8d4}body.night .clune h2 .ic24{color:#d8b4fe}
-  body.night .crugby h2 .ic24{color:#93c5fd}
-  body.night .msg{background:#1e2a5a;border-color:#6366f1}
-  body.night .msg .from{color:#a5b4fc}
-  body.night .keyform input{background:#141b3d;border-color:#6366f1;color:#eef2ff}
-  body.night .wx-temp{color:#fdba74}
-  body.night .wx-desc,body.night .wxphrase{color:#fed7aa}
-  body.night .wx-meta div{color:#ffedd5}body.night .wx-meta div span{color:#fdba74}
-  body.night .aprem{background:#2a1503;border-color:#ea580c}
-  body.night .aprem b{color:#fdba74}
-  body.night .famwx{border-top-color:#c2410c}
-  body.night .fwt{color:#fdba74}body.night .fwr{color:#ffedd5}body.night .fwr b{color:#fdba74}
-  body.night .fcs{border-top-color:#c2410c}
-  body.night .fcs .r{border-bottom-color:#9a3412;color:#ffedd5}
-  body.night .fcs .r .n,body.night .fcs .r .p{color:#fdba74}
-  body.night .cfete .row{border-bottom-color:#9d174d}
-  body.night .cfete .row .tx{color:#fdf2f8}body.night .cfete .row .tx small{color:#f9a8d4}
-  body.night .avg span{background:#3b0a24;color:#fbcfe8;border-color:#9d174d}
-  body.night .avg span.op{background:#453208;color:#fde68a;border-color:#b45309}
-  body.night .moon .mt b{color:#f3e8ff}body.night .moon .mt span{color:#d8b4fe}
-  body.night .tip{background:#052e16;background:linear-gradient(140deg,#064e2b,#14532d);
-    border-color:#22c55e;color:#dcfce7}
-  body.night .tip b{color:#86efac}
-  body.night .fullmoon{background:#713f12;color:#fde68a;border-color:#eab308}
-  body.night .rmatch{color:#eff6ff}
-  body.night .rwhen,body.night .rnone{color:#bfdbfe}
-  body.night .rlab,body.night .rsub{color:#93c5fd}
-  body.night .rp{color:#eff6ff}
-  body.night .rr{background:#16235c;border-color:#3b82f6;color:#eff6ff}
-  body.night .rr.win{background:#14532d;border-color:#22c55e}
-  body.night .rr.loss{background:#7f1d1d;border-color:#ef4444}
-  body.night .rr small{color:#bfdbfe}
-  body.night .news .row{border-bottom-color:#2563eb}
-  body.night .news .row .tx{color:#eff6ff}body.night .news .row .tx small{color:#6ee7b7}
-  body.night .navbtn.refbtn{background:#2a1503;color:#fdba74;border-color:#f97316}
-  body.night #fresh{background:rgba(23,37,84,.92);border-color:#60a5fa;color:#bfdbfe}
-  @media(max-height:760px){header .hello{font-size:40px}}
-</style>
+  .navbtn.refbtn.spinning{display:inline-block;-webkit-animation:spin 1s linear infinite;animation:spin 1s linear infinite}
+  #bdayfull{background:#e11d74;background:linear-gradient(120deg,#ec4899,#f97316 55%,#facc15);color:#fff}
+  #bdayfull .btxt{text-shadow:0 2px 6px rgba(0,0,0,.25)}
+  #bdayfull .bname{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.30)}
+  #bdayfull .bhint{color:#fff;opacity:.9}
 </head>
 <body>
 <div class="wrap">
@@ -853,11 +479,11 @@
     <div class="clock">
       <div class="time" id="time">--:--</div>
       <div class="date" id="date">&mdash;</div>
-      <div class="sun" id="sun"><svg class="ic24" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg> Lever &mdash; &middot; Coucher &mdash;</div>
+      <div class="sun" id="sun">&#9728;&#65039; Lever &mdash; &middot; Coucher &mdash;</div>
     </div>
     <div class="hello"><span id="greet" class="g">Bonjour</span> <span>Annette</span> et <span>Dominique</span></div>
     <div class="headright">
-      <div class="btns"><button class="navbtn" onclick="goPhotos()"><svg class="ic24" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16.5l-5-5L7 20.5"/></svg>Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir"><svg class="ic24" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/></svg></button></div>
+      <div class="btns"><button class="navbtn" onclick="goPhotos()">&#128444;&#65039; Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir">&#128260;</button></div>
       <div class="saint" id="saint">Saint du jour : &mdash;</div>
       <div class="dicton" id="dicton"></div>
       <div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">Hors-ligne</span></div>
@@ -868,12 +494,12 @@
   <div class="grid">
 
     <section class="card cmsg">
-      <h2><svg class="ic24" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>Messages du jour &mdash; la famille</h2>
+      <h2>&#128172; Messages du jour &mdash; la famille</h2>
       <div id="msg"><div class="msg empty"><div class="body">Pas encore de message aujourd'hui</div></div></div>
     </section>
 
     <section class="card cwx">
-      <h2><svg class="ic24" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 2.5v1.6M2.5 8h1.6M4.1 4.1l1.1 1.1M11.9 4.1l-1.1 1.1"/><path d="M10 20h9.5a3.8 3.8 0 0 0 .6-7.5A5.5 5.5 0 0 0 9.4 14 3.4 3.4 0 0 0 10 20z"/></svg>M&eacute;t&eacute;o &agrave; Savigny <span id="alertSlot"></span></h2>
+      <h2>&#127788;&#65039; M&eacute;t&eacute;o &agrave; Savigny <span id="alertSlot"></span></h2>
       <div id="wxnow" class="wx-now"><div class="wx-desc">Chargement&hellip;</div></div>
       <div class="wxphrase" id="wxphrase"></div>
       <div class="wx-meta" id="wxmeta"></div>
@@ -883,20 +509,20 @@
     </section>
 
     <section class="card cfete">
-      <h2><svg class="ic24" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-6.5A1.5 1.5 0 0 1 6.5 13h11A1.5 1.5 0 0 1 19 14.5V21"/><path d="M5 16.5c1.8 1.6 3.2-1.4 4.7 0s3-1.6 4.6 0 3-1.4 4.7 0"/><path d="M12 13V9.5"/><path d="M12 6.2c.9-1 .9-2.2 0-3.2-.9 1-.9 2.2 0 3.2z"/></svg>F&ecirc;tes &amp; anniversaires &agrave; venir</h2>
+      <h2>&#127881; F&ecirc;tes &amp; anniversaires &agrave; venir</h2>
       <div id="avent"></div>
       <div id="fetes"></div>
     </section>
 
     <section class="card clune">
-      <h2><svg class="ic24" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Lune &amp; jardin</h2>
+      <h2>&#127769; Lune &amp; jardin</h2>
       <div class="moon" id="moon"></div>
       <div class="tip" id="tip"></div>
     </section>
 
 
     <section class="card crugby rugby news">
-      <h2><svg class="ic24" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="6" transform="rotate(-35 12 12)"/><path d="M8.8 15.2l6.4-6.4M10.6 10.6l1.6 1.6M12.4 12.4l1.6 1.6M14.2 14.2l1.6 1.6" transform="rotate(-35 12 12)"/></svg>XV de France</h2>
+      <h2>&#127945; XV de France</h2>
       <div class="rgrid">
         <div class="rcol" id="rnext"><div class="wx-desc">Chargement&hellip;</div></div>
         <div class="rcol" id="rres"></div>
@@ -917,13 +543,13 @@
 var SAINTS={"0101":"Marie","0102":"Basile","0103":"Geneviève","0104":"Odilon","0105":"Édouard","0106":"Mélaine","0107":"Raymond","0108":"Lucien","0109":"Alix","0110":"Guillaume","0111":"Pauline","0112":"Tatiana","0113":"Yvette","0114":"Nina","0115":"Rémi","0116":"Marcel","0117":"Roseline","0118":"Prisca","0119":"Marius","0120":"Sébastien","0121":"Agnès","0122":"Vincent","0123":"Barnard","0124":"François de Sales","0125":"Conversion de Paul","0126":"Paule","0127":"Angèle","0128":"Thomas d'Aquin","0129":"Gildas","0130":"Martine","0131":"Marcelle","0201":"Ella","0202":"Chandeleur","0203":"Blaise","0204":"Véronique","0205":"Agathe","0206":"Gaston","0207":"Eugénie","0208":"Jacqueline","0209":"Apolline","0210":"Arnaud","0211":"N.-D. de Lourdes","0212":"Félix","0213":"Béatrice","0214":"Valentin","0215":"Claude","0216":"Julienne","0217":"Alexis","0218":"Bernadette","0219":"Gabin","0220":"Aimée","0221":"Pierre Damien","0222":"Isabelle","0223":"Lazare","0224":"Modeste","0225":"Roméo","0226":"Nestor","0227":"Honorine","0228":"Romain","0229":"Auguste","0301":"Aubin","0302":"Charles le Bon","0303":"Guénolé","0304":"Casimir","0305":"Olivia","0306":"Colette","0307":"Félicité","0308":"Jean de Dieu","0309":"Françoise","0310":"Vivien","0311":"Rosine","0312":"Justine","0313":"Rodrigue","0314":"Mathilde","0315":"Louise","0316":"Bénédicte","0317":"Patrice","0318":"Cyrille","0319":"Joseph","0320":"Herbert","0321":"Clémence","0322":"Léa","0323":"Victorien","0324":"Catherine de Suède","0325":"Annonciation","0326":"Larissa","0327":"Habib","0328":"Gontran","0329":"Gwladys","0330":"Amédée","0331":"Benjamin","0401":"Hugues","0402":"Sandrine","0403":"Richard","0404":"Isidore","0405":"Irène","0406":"Marcellin","0407":"J.-B. de la Salle","0408":"Julie","0409":"Gautier","0410":"Fulbert","0411":"Stanislas","0412":"Jules","0413":"Ida","0414":"Maxime","0415":"Paterne","0416":"Benoît-Joseph","0417":"Anicet","0418":"Parfait","0419":"Emma","0420":"Odette","0421":"Anselme","0422":"Alexandre","0423":"Georges","0424":"Fidèle","0425":"Marc","0426":"Alida","0427":"Zita","0428":"Valérie","0429":"Catherine de Sienne","0430":"Robert","0501":"Fête du Travail","0502":"Boris","0503":"Philippe & Jacques","0504":"Sylvain","0505":"Judith","0506":"Prudence","0507":"Gisèle","0508":"Victoire 1945","0509":"Pacôme","0510":"Solange","0511":"Estelle","0512":"Achille","0513":"Rolande","0514":"Matthias","0515":"Denise","0516":"Honoré","0517":"Pascal","0518":"Éric","0519":"Yves","0520":"Bernardin","0521":"Constantin","0522":"Émile","0523":"Didier","0524":"Donatien","0525":"Sophie","0526":"Bérenger","0527":"Augustin","0528":"Germain","0529":"Aymar","0530":"Ferdinand","0531":"Visitation","0601":"Justin","0602":"Blandine","0603":"Kévin","0604":"Clotilde","0605":"Igor","0606":"Norbert","0607":"Gilbert","0608":"Médard","0609":"Diane","0610":"Landry","0611":"Barnabé","0612":"Guy","0613":"Antoine de Padoue","0614":"Élisée","0615":"Germaine","0616":"J.-F. Régis","0617":"Hervé","0618":"Léonce","0619":"Romuald","0620":"Silvère","0621":"Rodolphe","0622":"Alban","0623":"Audrey","0624":"Jean-Baptiste","0625":"Prosper","0626":"Anthelme","0627":"Fernand","0628":"Irénée","0629":"Pierre & Paul","0630":"Martial","0701":"Thierry","0702":"Martinien","0703":"Thomas","0704":"Florent","0705":"Antoine","0706":"Mariette","0707":"Raoul","0708":"Thibault","0709":"Amandine","0710":"Ulrich","0711":"Benoît","0712":"Olivier","0713":"Henri & Joël","0714":"Fête Nationale","0715":"Donald","0716":"N.-D. du Mont-Carmel","0717":"Charlotte","0718":"Frédéric","0719":"Arsène","0720":"Marina","0721":"Victor","0722":"Marie-Madeleine","0723":"Brigitte","0724":"Christine","0725":"Jacques","0726":"Anne & Joachim","0727":"Nathalie","0728":"Samson","0729":"Marthe","0730":"Juliette","0731":"Ignace de Loyola","0801":"Alphonse","0802":"Julien Eymard","0803":"Lydie","0804":"J.-M. Vianney","0805":"Abel","0806":"Transfiguration","0807":"Gaétan","0808":"Dominique","0809":"Amour","0810":"Laurent","0811":"Claire","0812":"Clarisse","0813":"Hippolyte","0814":"Évrard","0815":"Assomption","0816":"Armel","0817":"Hyacinthe","0818":"Hélène","0819":"Jean Eudes","0820":"Bernard","0821":"Christophe","0822":"Fabrice","0823":"Rose de Lima","0824":"Barthélemy","0825":"Louis","0826":"Natacha","0827":"Monique","0828":"Augustin","0829":"Sabine","0830":"Fiacre","0831":"Aristide","0901":"Gilles","0902":"Ingrid","0903":"Grégoire","0904":"Rosalie","0905":"Raïssa","0906":"Bertrand","0907":"Reine","0908":"Nativité de Marie","0909":"Alain","0910":"Inès","0911":"Adelphe","0912":"Apollinaire","0913":"Aimé","0914":"La Sainte Croix","0915":"Roland","0916":"Édith","0917":"Renaud","0918":"Nadège","0919":"Émilie","0920":"Davy","0921":"Matthieu","0922":"Maurice","0923":"Constant","0924":"Thècle","0925":"Hermann","0926":"Côme & Damien","0927":"Vincent de Paul","0928":"Venceslas","0929":"Michel, Gabriel, Raphaël","0930":"Jérôme","1001":"Thérèse de l'E.-J.","1002":"Léger","1003":"Gérard","1004":"François d'Assise","1005":"Fleur","1006":"Bruno","1007":"Serge","1008":"Pélagie","1009":"Denis","1010":"Ghislain","1011":"Firmin","1012":"Wilfried","1013":"Géraud","1014":"Juste","1015":"Thérèse d'Avila","1016":"Edwige","1017":"Baudouin","1018":"Luc","1019":"René","1020":"Adeline","1021":"Céline","1022":"Élodie","1023":"Jean de Capistran","1024":"Florentin","1025":"Crépin","1026":"Dimitri","1027":"Émeline","1028":"Simon & Jude","1029":"Narcisse","1030":"Bienvenue","1031":"Quentin","1101":"Toussaint","1102":"Défunts","1103":"Hubert","1104":"Charles","1105":"Sylvie","1106":"Bertille","1107":"Carine","1108":"Geoffroy","1109":"Théodore","1110":"Léon","1111":"Armistice 1918","1112":"Christian","1113":"Brice","1114":"Sidoine","1115":"Albert","1116":"Marguerite","1117":"Élisabeth","1118":"Aude","1119":"Tanguy","1120":"Edmond","1121":"Présentation de Marie","1122":"Cécile","1123":"Clément","1124":"Flora","1125":"Catherine","1126":"Delphine","1127":"Séverin","1128":"Jacques de la Marche","1129":"Saturnin","1130":"André","1201":"Florence","1202":"Viviane","1203":"François-Xavier","1204":"Barbara","1205":"Gérald","1206":"Nicolas","1207":"Ambroise","1208":"Immaculée Conception","1209":"Pierre Fourier","1210":"Romaric","1211":"Daniel","1212":"Jeanne-Françoise","1213":"Lucie","1214":"Odile","1215":"Ninon","1216":"Alice","1217":"Gaël","1218":"Gatien","1219":"Urbain","1220":"Abraham","1221":"Pierre Canisius","1222":"Françoise-Xavière","1223":"Armand","1224":"Adèle","1225":"Noël","1226":"Étienne","1227":"Jean","1228":"Innocents","1229":"David","1230":"Roger","1231":"Sylvestre"};
 
 function wmo(code){
-  var m={0:["Ciel dégagé","sun"],1:["Peu nuageux","cloudsun"],2:["Partiellement nuageux","cloudsun"],3:["Couvert","cloud"],
-    45:["Brouillard","fog"],48:["Brouillard givrant","fog"],51:["Bruine légère","drizzle"],53:["Bruine","drizzle"],55:["Bruine forte","rain"],
-    56:["Bruine verglaçante","rain"],57:["Bruine verglaçante","rain"],61:["Pluie faible","drizzle"],63:["Pluie","rain"],65:["Pluie forte","rain"],
-    66:["Pluie verglaçante","rain"],67:["Pluie verglaçante","rain"],71:["Neige faible","snow"],73:["Neige","snow"],75:["Neige forte","snow"],
-    77:["Grains de neige","snow"],80:["Averses","drizzle"],81:["Averses","rain"],82:["Averses fortes","storm"],85:["Averses de neige","snow"],
-    86:["Averses de neige","snow"],95:["Orage","storm"],96:["Orage, grêle","storm"],99:["Orage violent","storm"]};
-  return m[code]||["—","thermo"];
+  var m={0:["Ciel dégagé","☀️"],1:["Peu nuageux","🌤️"],2:["Partiellement nuageux","⛅"],3:["Couvert","☁️"],
+    45:["Brouillard","🌫️"],48:["Brouillard givrant","🌫️"],51:["Bruine légère","🌦️"],53:["Bruine","🌦️"],55:["Bruine forte","🌧️"],
+    56:["Bruine verglaçante","🌧️"],57:["Bruine verglaçante","🌧️"],61:["Pluie faible","🌦️"],63:["Pluie","🌧️"],65:["Pluie forte","🌧️"],
+    66:["Pluie verglaçante","🌧️"],67:["Pluie verglaçante","🌧️"],71:["Neige faible","🌨️"],73:["Neige","🌨️"],75:["Neige forte","❄️"],
+    77:["Grains de neige","🌨️"],80:["Averses","🌦️"],81:["Averses","🌧️"],82:["Averses fortes","⛈️"],85:["Averses de neige","🌨️"],
+    86:["Averses de neige","❄️"],95:["Orage","⛈️"],96:["Orage, grêle","⛈️"],99:["Orage violent","⛈️"]};
+  return m[code]||["—","🌡️"];
 }
 var LAT=47.887, LON=0.806;
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -957,47 +583,6 @@ var ORGANES={Racine:"carottes, radis, pommes de terre, ail",Feuille:"salades, é
  Fleur:"fleurs, brocolis, artichauts",Fruit:"tomates, haricots, courges, arbres fruitiers"};
 
 
-/* Icones dessinees maison, trait fin homogene (remplacent les emojis d'interface) */
-var ICONS={
- chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/>',
- cloudsun:'<circle cx="8" cy="8" r="3.2"/><path d="M8 2.5v1.6M2.5 8h1.6M4.1 4.1l1.1 1.1M11.9 4.1l-1.1 1.1"/><path d="M10 20h9.5a3.8 3.8 0 0 0 .6-7.5A5.5 5.5 0 0 0 9.4 14 3.4 3.4 0 0 0 10 20z"/>',
- cake:'<path d="M4 21h16M5 21v-6.5A1.5 1.5 0 0 1 6.5 13h11A1.5 1.5 0 0 1 19 14.5V21"/><path d="M5 16.5c1.8 1.6 3.2-1.4 4.7 0s3-1.6 4.6 0 3-1.4 4.7 0"/><path d="M12 13V9.5"/><path d="M12 6.2c.9-1 .9-2.2 0-3.2-.9 1-.9 2.2 0 3.2z"/>',
- moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
- rugby:'<ellipse cx="12" cy="12" rx="9.5" ry="6" transform="rotate(-35 12 12)"/><path d="M8.8 15.2l6.4-6.4M10.6 10.6l1.6 1.6M12.4 12.4l1.6 1.6M14.2 14.2l1.6 1.6" transform="rotate(-35 12 12)"/>',
- image:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16.5l-5-5L7 20.5"/>',
- refresh:'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>',
- sunset:'<path d="M6 17a6 6 0 0 1 12 0"/><path d="M12 5V2.5M4.9 8.9L3.4 7.4M19.1 8.9l1.5-1.5M2.5 17h19M5 21h14"/>',
- lock:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1.3"/>',
- play:'<path d="M7 4.5l13 7.5-13 7.5z"/>',
- pause:'<path d="M8 5v14M16 5v14"/>',
- trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4a3 3 0 0 0 3.2 4.4M17 5.5h3a3 3 0 0 1-3.2 4.4M12 14v3.5M8.5 20.5h7M12 17.5l-1.8 3h3.6z"/>',
- flower:'<circle cx="12" cy="9" r="2.2"/><path d="M12 2.8a2.4 2.4 0 0 1 0 4.4 2.4 2.4 0 0 1 0-4.4zM17.5 5.5a2.4 2.4 0 0 1-3.4 2.8 2.4 2.4 0 0 1 3.4-2.8zM6.5 5.5a2.4 2.4 0 0 0 3.4 2.8 2.4 2.4 0 0 0-3.4-2.8zM18.5 11.5a2.4 2.4 0 0 1-4.2 1.4 2.4 2.4 0 0 1 4.2-1.4zM5.5 11.5a2.4 2.4 0 0 0 4.2 1.4 2.4 2.4 0 0 0-4.2-1.4z"/><path d="M12 14v7.5M12 17.5c-2 0-3.4-1.2-3.8-3 1.9-.2 3.3.9 3.8 3z"/>',
- calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
- grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
- cloud:'<path d="M7 19h10.5a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.6 12 3.8 3.8 0 0 0 7 19z"/>',
- fog:'<path d="M7 13h10.5a4 4 0 0 0 .7-7.9A5.5 5.5 0 0 0 7.4 7 3.4 3.4 0 0 0 7 13z"/><path d="M5 17.5h14M7.5 21h9"/>',
- drizzle:'<path d="M7 15h10.5a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.6 8 3.8 3.8 0 0 0 7 15z"/><path d="M8.5 18.5v.1M12.5 18.5v.1M16.5 18.5v.1M10.5 21.5v.1M14.5 21.5v.1"/>',
- rain:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M8.5 17.5l-.8 2.5M12.5 17.5l-.8 2.5M16.5 17.5l-.8 2.5"/>',
- snow:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M8.5 18v.1M12.5 19.5v.1M16.5 18v.1M10.5 21.5v.1M14.5 21.5v.1"/>',
- storm:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M13 15l-3 4.5h3.4L11 23"/>',
- thermo:'<path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="17.5" r="1.6"/>',
- star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
- heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
- home:'<path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
- leaf:'<path d="M5 19C5 11 10 5.5 20 4.5c-.5 10-5.5 15-13 15"/><path d="M5 19c2-5 5.5-8.5 10-11"/>',
- music:'<path d="M9 18.5V6l10-2v11.5"/><circle cx="6.5" cy="18.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
- candle:'<path d="M9.5 21v-8h5v8zM7 21h10"/><path d="M12 10.5c1.1-1.3 1.1-2.8 0-4.2-1.1 1.4-1.1 2.9 0 4.2z"/>',
- flag:'<path d="M5.5 21.5v-17"/><path d="M5.5 5c3.5-2 6.5 1.5 10 0v6c-3.5 1.5-6.5-2-10 0"/>',
- church:'<path d="M12 2.5v3M10.5 4h3"/><path d="M6 21V11l6-4 6 4v10"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/>',
- egg:'<path d="M12 3.5c3 0 6 6 6 10.5a6 6 0 1 1-12 0C6 9.5 9 3.5 12 3.5z"/>',
- crown:'<path d="M4 18h16M4.5 18L3 8.5l5.5 3.5L12 5l3.5 7L21 8.5 19.5 18z"/>',
- gift:'<rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11"/><path d="M12 10a2.6 2.6 0 1 1 2.6-2.6c0 1.7-2.6 2.6-2.6 2.6zM12 10a2.6 2.6 0 1 0-2.6-2.6c0 1.7 2.6 2.6 2.6 2.6z"/>'
-};
-function ico(name,size){
-  size=size||22;
-  return '<svg class="ic24" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.calendar)+'</svg>';
-}
 function pad(n){n=""+n;return n.length<2?("0"+n):n;}
 function $(id){return document.getElementById(id);}
 function esc(s){return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -1037,7 +622,7 @@ function fetesFamille(key){ /* prenoms de la famille fetes ce jour (cle MMJJ) */
 }
 function renderSaint(d){
   var key=pad(d.getMonth()+1)+pad(d.getDate()), f=fetesFamille(key);
-  $("saint").innerHTML=f.length?'<span class="ffete">'+ico("flower",20)+' Bonne f&ecirc;te <b>'+esc(f.join(" et "))+'</b> !</span>':"Saint du jour : <b>"+(SAINTS[key]||"—")+"</b>";
+  $("saint").innerHTML=f.length?'<span class="ffete">'+"&#127799;"+' Bonne f&ecirc;te <b>'+esc(f.join(" et "))+'</b> !</span>':"Saint du jour : <b>"+(SAINTS[key]||"—")+"</b>";
 }
 function renderAvent(d){
   var el=$("avent"); if(!el){ return; }
@@ -1047,7 +632,6 @@ function renderAvent(d){
     h+='<span class="'+c+'">'+(i<d.getDate()?"&#10003;":i)+'</span>'; }
   el.innerHTML=h+'</div>'; el.style.display="block";
 }
-var FETEICO={"🎂":"cake","🌷":"flower","🎆":"star","👑":"crown","👵":"heart","🥞":"sun","❤️":"heart","🐣":"egg","🌼":"flower","🇫🇷":"flag","⛪":"church","💐":"flower","👔":"gift","🎶":"music","🎇":"star","👴":"heart","🕯️":"candle","🎄":"gift","🥂":"star"};
 function renderFetes(d){
   renderAvent(d);
   var all=fetesOf(d.getFullYear()).concat(fetesOf(d.getFullYear()+1)), out=[], i, n;
@@ -1063,7 +647,7 @@ function renderFetes(d){
   for(i=0;i<out.length;i++){
     var f=out[i][0], n2=out[i][1], dt=f[2];
     var cd=(n2===0?"Aujourd'hui !":(n2===1?"Demain":"J-"+n2));
-    h+='<div class="row"><div class="ic">'+ico(FETEICO[f[1]]||"calendar",26)+'</div><div class="tx">'+(f[1]==="🎂"||f[1]==="🌷"?"<b>"+esc(f[0])+"</b>":f[0])+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
+    h+='<div class="row"><div class="ic">'+f[1]+'</div><div class="tx">'+(f[1]==="🎂"||f[1]==="🌷"?"<b>"+esc(f[0])+"</b>":f[0])+'<small>'+JOURS[dt.getDay()]+' '+dt.getDate()+' '+MOIS[dt.getMonth()]+'</small></div><div class="cd">'+cd+'</div></div>';
   }
   $("fetes").innerHTML=h;
 }
@@ -1087,8 +671,8 @@ function fullMoonNote(d){ /* jours avant la prochaine pleine lune (calcul approc
   var lp=29.530588, ref=new Date(d.getFullYear(),d.getMonth(),d.getDate(),21).getTime()/1000;
   var phase=((ref-592500)/86400%lp)/lp; if(phase<0){ phase+=1; }
   var dd=((0.5-phase+1)%1)*lp;
-  if(dd<0.5||dd>lp-0.5){ return '<div class="fullmoon">'+ico("moon",20)+' Ce soir, pleine lune ! Levez les yeux au ciel.</div>'; }
-  if(dd<1.5){ return '<div class="fullmoon">'+ico("moon",20)+' Demain soir, pleine lune.</div>'; }
+  if(dd<0.5||dd>lp-0.5){ return '<div class="fullmoon">'+"&#127765;"+' Ce soir, pleine lune ! Levez les yeux au ciel.</div>'; }
+  if(dd<1.5){ return '<div class="fullmoon">'+"&#127765;"+' Demain soir, pleine lune.</div>'; }
   return "";
 }
 function renderMoon(d){
@@ -1097,7 +681,7 @@ function renderMoon(d){
   var montante=p2[1]>p[1];
   var sid=(p[0]-24.2+360)%360, idx=Math.floor(sid/30);
   var org=["Fruit","Racine","Fleur","Feuille"][idx%4];
-  $("moon").innerHTML='<div class="mi">'+ico("moon",52)+'</div><div class="mt"><b>'+mp[0]+'</b><span>Lune '+(montante?"montante":"descendante")+'</span></div>'+fullMoonNote(d);
+  $("moon").innerHTML='<div class="mi">'+mp[1]+'</div><div class="mt"><b>'+mp[0]+'</b><span>Lune '+(montante?"montante":"descendante")+'</span></div>'+fullMoonNote(d);
   $("tip").innerHTML='<b>Jour '+org.toLowerCase()+'s</b> : '+ORGANES[org]+'.<br>'+
     (montante?"Lune montante : greffes, semis et récoltes de fruits.":"Lune descendante : plantations, taille et travail du sol.")+
     '<br><b>Ce mois-ci</b> : '+TRAVAUX[d.getMonth()];
@@ -1184,7 +768,7 @@ function loadFamWx(){
   var x=new XMLHttpRequest(); x.open("GET",bust("data/meteo_famille.json"),true);
   x.onload=function(){ if(x.status!==200){ return; } try{ var j=JSON.parse(x.responseText), h='<div class="fwt">Chez les enfants</div>';
     for(var i=0;i<j.places.length;i++){ var p=j.places[i], w=wmo(p.code);
-      h+='<div class="fwr"><span class="fwi">'+ico(w[1],20)+'</span><b>'+esc(p.who)+'</b>&nbsp;&middot; '+esc(p.town)+'<span class="fwv">'+Math.round(p.temp)+'&deg; <small>('+Math.round(p.min)+'&deg;/'+Math.round(p.max)+'&deg;)</small></span></div>'; }
+      h+='<div class="fwr"><span class="fwi">'+w[1]+'</span><b>'+esc(p.who)+'</b>&nbsp;&middot; '+esc(p.town)+'<span class="fwv">'+Math.round(p.temp)+'&deg; <small>('+Math.round(p.min)+'&deg;/'+Math.round(p.max)+'&deg;)</small></span></div>'; }
     $("famwx").innerHTML=h; markUpdated(); }catch(e){} };
   x.send();
 }
@@ -1208,13 +792,13 @@ function renderWeather(j){
   var c=j.current, D=j.daily;
   var w=wmo(c.weather_code);
   var wc=c.weather_code, an=(wc<=1?"a-sun":(wc<=48?"a-cloud":(wc>=95?"a-storm":((wc>=71&&wc<=77)||wc===85||wc===86?"a-snow":"a-rain"))));
-  $("wxnow").innerHTML='<div class="wx-ico"><span class="'+an+'">'+ico(w[1],62)+'</span></div><div><div class="wx-temp">'+Math.round(c.temperature_2m)+'°</div><div class="wx-desc">'+w[0]+'</div></div>';
+  $("wxnow").innerHTML='<div class="wx-ico"><span class="'+an+'">'+w[1]+'</span></div><div><div class="wx-temp">'+Math.round(c.temperature_2m)+'°</div><div class="wx-desc">'+w[0]+'</div></div>';
   var rain=(D.precipitation_sum[0]==null?0:D.precipitation_sum[0]);
   $("wxmeta").innerHTML=
     '<div><span>Min / Max</span>'+Math.round(D.temperature_2m_min[0])+'° / '+Math.round(D.temperature_2m_max[0])+'°</div>'+
     '<div><span>Pluie</span>'+frNum(rain)+' mm</div>'+
     '<div><span>Vent</span>'+Math.round(c.wind_speed_10m)+' km/h</div>';
-  $("sun").innerHTML=ico("sun",19)+" Lever "+hm(D.sunrise[0])+" &middot; "+ico("sunset",19)+" Coucher "+hm(D.sunset[0]);
+  $("sun").innerHTML="☀️ Lever "+hm(D.sunrise[0])+" · Coucher "+hm(D.sunset[0]);
   SUN={rise:new Date(D.sunrise[0]).getTime(), set:new Date(D.sunset[0]).getTime()}; skyTint();
   renderAprem(j);
   $("wxphrase").innerHTML=wxPhrase(c,D);
@@ -1233,7 +817,7 @@ function renderWeather(j){
     var dt=new Date(D.time[i]+"T12:00:00");
     var wi=wmo(D.weather_code[i]);
     var pr=D.precipitation_probability_max?D.precipitation_probability_max[i]:null;
-    html+='<div class="r"><div class="n">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="i">'+ico(wi[1],24)+'</div><div class="t">'+Math.round(D.temperature_2m_min[i])+'° <span>/ '+Math.round(D.temperature_2m_max[i])+'°</span></div>'+
+    html+='<div class="r"><div class="n">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="i">'+wi[1]+'</div><div class="t">'+Math.round(D.temperature_2m_min[i])+'° <span>/ '+Math.round(D.temperature_2m_max[i])+'°</span></div>'+
       '<div class="p">'+wi[0]+(pr!=null?' · pluie '+pr+' %':'')+'</div></div>';
   }
   $("forecast").innerHTML=html;
@@ -1242,7 +826,7 @@ function loadNews(){
   getJSON(bust("data/news.json"),function(j){
     var it=j.items||[], h="", i;
     for(i=0;i<it.length && i<2;i++){
-      var inner='<div class="ic">'+ico("rugby",26)+'</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
+      var inner='<div class="ic">'+"&#127945;"+'</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
       var safe=/^https?:\/\//.test(it[i].link||"");
       h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
     }
@@ -1265,7 +849,7 @@ function renderRugby(){
   var nx=(RUGBY.next||[])[0];
   if(nx){
     var d=mDate(nx.kickoff), days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
-    var cd=(now>=d?'<span class="livedot"></span>En cours !':(days===0?"Aujourd'hui":(days===1?"Demain":"Dans "+days+" jours")));
+    var cd=(now>=d?"&#128308; En cours !":(days===0?"Aujourd'hui":(days===1?"Demain":"Dans "+days+" jours")));
     h+='<div class="rlab">Prochain match &middot; '+esc(nx.comp||"")+'</div><div class="rmatch"><b>'+esc(nx.home)+'</b> &ndash; <b>'+esc(nx.away)+'</b></div>'+
        '<div class="rwhen">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear()+' &agrave; '+d.getHours()+'h'+pad(d.getMinutes())+(nx.venue?' &middot; '+esc(nx.venue):'')+'</div><div class="rcd">'+cd+'</div>';
     var pl=pr[nx.key]||{}, ph="", pn=0, ptot=0;
@@ -1273,7 +857,7 @@ function renderRugby(){
     for(var u in pl){ if(pn>=4){ break; } pn++; var p=pl[u]; ph+='<div class="rp"><span>'+esc(p.name)+'</span><b>France '+p.fr+' &ndash; '+p.adv+'</b></div>'; }
     if(ptot>4){ ph+='<div class="rnone">+ '+(ptot-4)+' autre'+(ptot-4>1?'s':'')+' pronostic'+(ptot-4>1?'s':'')+'</div>'; }
     var pnone;
-    if(FAM.locked||!famCode()){ pnone='<div class="rnone">'+ico("lock",18)+' <b>Code famille requis</b> pour les pronostics (code dans l\'encadr&eacute; messages).</div>'; }
+    if(FAM.locked||!famCode()){ pnone='<div class="rnone">'+"&#128274;"+' <b>Code famille requis</b> pour les pronostics (code dans l\'encadr&eacute; messages).</div>'; }
     else if(!FAM.loaded){ pnone='<div class="rnone">Chargement des pronostics&hellip;</div>'; }
     else{ pnone='<div class="rnone">Aucun : envoyez <b>/prono 27-18</b> dans Telegram.</div>'; }
     h+='<div class="rlab" style="margin-top:12px">Pronostics de la famille</div>'+(ph||pnone);
@@ -1288,7 +872,7 @@ function renderRugby(){
     for(var uu in pr[mm.key]){ var pp=pr[mm.key][uu]; if(!board[uu]){ board[uu]={name:pp.name,p:0}; } board[uu].p+=pts(pp,mm); } }
   var bl=[]; for(var b in board){ bl.push(board[b]); } bl.sort(function(a,b){ return b.p-a.p; });
   if(bl.length){ rh+='<div class="rlab" style="margin-top:12px">Classement des pronostics</div>';
-    for(i=0;i<bl.length && i<3;i++){ rh+='<div class="rp"><span>'+(i===0?ico("trophy",19)+" ":(i+1)+". ")+esc(bl[i].name)+'</span><b>'+bl[i].p+' pt'+(bl[i].p>1?'s':'')+'</b></div>'; } }
+    for(i=0;i<bl.length && i<3;i++){ rh+='<div class="rp"><span>'+(i===0?"&#127942;"+" ":(i+1)+". ")+esc(bl[i].name)+'</span><b>'+bl[i].p+' pt'+(bl[i].p>1?'s':'')+'</b></div>'; } }
   $("rres").innerHTML=rh;
 }
 /* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
@@ -1363,7 +947,7 @@ function audioLabel(m){
   var a=AUDIO[m.file];
   if(a&&a.state==="error"){ return "Vocal illisible, touchez pour r&eacute;essayer"; }
   if(!a||a.state!=="ready"){ return "Chargement du vocal&hellip;"; }
-  return ico("play",20)+"&Eacute;couter le message vocal"+(m.duration?" ("+audioDur(m.duration)+")":"");
+  return "&#9654;&#65039;"+"&Eacute;couter le message vocal"+(m.duration?" ("+audioDur(m.duration)+")":"");
 }
 function audioPlayable(mime){
   try{ return !!(document.createElement("audio").canPlayType(mime||"audio/mpeg")); }catch(e){ return true; }
@@ -1424,7 +1008,7 @@ function renderFamily(ix){
           if(m.pics.length>3){ h+='<div class="more">+ '+(m.pics.length-3)+' autres photos dans le diaporama</div>'; }
         }
         if(m.type==="audio"){ h+='<button class="play" id="ab'+m.id+'" data-dur="'+(m.duration||0)+'" onclick="playAudio(\''+m.file+'\',\''+m.mime+'\',this)">'+audioLabel(m)+'</button>'; }
-        if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">'+ico("play",20)+'Voir la vid&eacute;o</button>'; }
+        if(m.type==="video"){ h+='<button class="play" onclick="playVideo(\''+m.file+'\',\''+m.mime+'\')">'+"&#9654;&#65039;"+'Voir la vid&eacute;o</button>'; }
         h+='</div>';
       }
       var olds=$("msg").getElementsByTagName("img");
@@ -1502,12 +1086,12 @@ function playAudio(file,mime,btn){
   if(a&&a.state==="unsupported"){ btn.innerHTML="Vocal non lisible sur cette tablette"; return; }
   if(!a||a.state==="error"){ btn.innerHTML="Chargement du vocal&hellip;"; prepAudio(fake); return; }
   if(a.state!=="ready"){ btn.innerHTML="Chargement du vocal&hellip;"; return; }
-  if(curAudio && curAudio.src===a.url && !curAudio.paused){ curAudio.pause(); btn.innerHTML=ico("play",20)+"Reprendre le vocal"; return; }
+  if(curAudio && curAudio.src===a.url && !curAudio.paused){ curAudio.pause(); btn.innerHTML="&#9654;&#65039;"+"Reprendre le vocal"; return; }
   if(curAudio && curAudio.src!==a.url){ curAudio.pause(); }
   if(!curAudio || curAudio.src!==a.url){ curAudio=new Audio(a.url); }
-  curAudio.onended=function(){ btn.innerHTML=ico("play",20)+"R&eacute;&eacute;couter le vocal"; };
+  curAudio.onended=function(){ btn.innerHTML="&#9654;&#65039;"+"R&eacute;&eacute;couter le vocal"; };
   curAudio.onerror=function(){ AUDIO[file]={state:"unsupported"}; btn.innerHTML="Vocal non lisible sur cette tablette"; };
-  btn.innerHTML=ico("pause",20)+"Pause (lecture&hellip;)";
+  btn.innerHTML="&#9208;&#65039;"+"Pause (lecture&hellip;)";
   var pr=curAudio.play();
   if(pr&&pr.then){ pr.then(null,function(){ btn.innerHTML="Lecture bloqu&eacute;e, touchez encore"; }); }
 }
@@ -1543,13 +1127,13 @@ function showPhotos(){
   setTimeout(function(){ if(FAM.mode==="photos"){ box.style.opacity="1"; } },30);
   if(!FAM.photos.length){
     var etx;
-    if(FAM.locked||!famCode()){ etx=ico("lock",30)+' Code famille requis.<br>Les photos de la famille sont prot&eacute;g&eacute;es : saisissez le code de la famille dans l\'encadr&eacute; des messages pour les afficher.'; }
+    if(FAM.locked||!famCode()){ etx="&#128274;"+' Code famille requis.<br>Les photos de la famille sont prot&eacute;g&eacute;es : saisissez le code de la famille dans l\'encadr&eacute; des messages pour les afficher.'; }
     else if(!FAM.loaded){ etx='Chargement des photos&hellip;'; }
-    else{ etx=ico("image",30)+' Pas encore de photos.<br>Envoyez-en dans le groupe Telegram de la famille.'; }
+    else{ etx="&#128247;"+' Pas encore de photos.<br>Envoyez-en dans le groupe Telegram de la famille.'; }
     box.innerHTML='<div class="empty">'+etx+'</div><button class="pbtn pback" onclick="showDash(true)">&#10005; Retour</button>'; return; }
   box.innerHTML='<div class="clk ui" id="pclk"></div><div class="cap ui" id="pcap"></div>'+
     '<button class="pbtn pback ui" onclick="showDash(true)">&#10005; Retour</button>'+
-    '<button class="pbtn pgrid ui" onclick="showGrid(0)">'+ico("grid",21)+'Toutes les photos</button>'+
+    '<button class="pbtn pgrid ui" onclick="showGrid(0)">'+"&#9638; "+'Toutes les photos</button>'+
     '<button class="parr pl ui" onclick="stepPhoto(-1)">&#8249;</button><button class="parr pr ui" onclick="stepPhoto(1)">&#8250;</button>'+
     '<div id="pgridbox"></div>';
   pokeUI();
@@ -1661,7 +1245,7 @@ setInterval(maybeBirthdayFull,30000);
 /* Confettis le jour d'un anniversaire : remplacent le decor de saison. */
 function confetti(){
   var old=$("decor"); if(old){ old.parentNode.removeChild(old); }
-  var cols=["#b04a5a","#bc5837","#d9a441","#3e7c59","#35708f","#8a4b7c"], box=document.createElement("div"), h="";
+  var cols=["#ec4899","#f97316","#facc15","#22c55e","#3b82f6","#a855f7"], box=document.createElement("div"), h="";
   box.id="decor";
   for(var i=0;i<22;i++){
     var left=Math.round(Math.random()*98), dur=7+Math.random()*7, delay=-Math.random()*dur, w=8+Math.round(Math.random()*6);
@@ -1726,7 +1310,7 @@ function backPressStep(st,now){
 function backPill(){
   var p=$("backpill"); if(!p){ return; }
   if(BACKTRAP.exiting){ p.innerHTML="Sortie du cadre&hellip;"; p.style.display="block"; return; }
-  if(BACKTRAP.count>=3){ p.innerHTML=ico("lock",19)+" &Eacute;cran prot&eacute;g&eacute; ("+BACKTRAP.count+"/10)"; p.style.display="block"; }
+  if(BACKTRAP.count>=3){ p.innerHTML="&#128274;"+" &Eacute;cran prot&eacute;g&eacute; ("+BACKTRAP.count+"/10)"; p.style.display="block"; }
   else{ p.style.display="none"; p.innerHTML=""; }
 }
 function backResetSoon(){
