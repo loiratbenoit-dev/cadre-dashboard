@@ -291,6 +291,36 @@
   .news .row{padding:5px 0}.news .row .tx{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .news .row .tx small{font-size:14px}
   .foot{display:none}
+  /* Decisions Benoit 2026-12-20 : salutation contrastee, flocons adoucis, fraicheur/hors-ligne, plus de messages */
+  header .hello{color:#1e2a78;text-shadow:0 1px 3px rgba(30,42,120,.25)}
+  .hello span{color:#c2410c}
+  .hello .g{color:#1e2a78}
+  body.night .hello,body.night .hello .g{color:#c7cdf5}
+  body.night .hello span{color:#fdba74}
+  #decor span{opacity:.45}
+  body.night #decor span{opacity:.4}
+  #fresh{position:fixed;right:14px;bottom:12px;z-index:40;pointer-events:none;font-size:15px;color:#374151;
+    background:rgba(255,255,255,.88);border:1px solid #d7deee;border-radius:999px;padding:4px 14px}
+  body.night #fresh{background:rgba(24,32,54,.9);color:#c7cdf5;border-color:#2c3757}
+  #netbadge{display:none;background:#b91c1c;color:#fff;font-weight:800;border-radius:999px;padding:2px 11px;margin-left:8px}
+  .mitem .body{font-size:34px;line-height:1.2}
+  .mitem img{max-height:120px}
+  .mitem .side img{max-height:130px}
+  .mitem img.th{height:90px}
+  .cmsg{padding-top:10px;padding-bottom:10px}.cmsg h2{margin-bottom:5px}
+  #msg.many .mitem{padding:6px 12px 6px 60px;margin-bottom:6px}
+  #msg.many .mitem .av{left:11px;top:7px;width:36px;height:36px;line-height:36px;font-size:19px}
+  #msg.many .mitem .from{font-size:15px;line-height:1.1}
+  #msg.many .mitem .body{font-size:30px;line-height:1.1;margin-top:1px}
+  #msg.many .mitem img{max-height:82px;margin-top:6px}
+  #msg.many .mitem .side img{max-height:88px}
+  #msg.many .mitem img.th{height:66px}
+  #msg.many .mitem .more{font-size:16px;margin-top:4px}
+  #msg.many .play{padding:9px 20px;font-size:19px;margin-top:6px}
+  #msg.many .bday .bdt{font-size:24px}#msg.many .bday .bdt b{font-size:38px}#msg.many .bday .bdi{font-size:34px}
+  /* Diaporama : controles en fondu, masques apres quelques secondes sans toucher */
+  #photos .ui{-webkit-transition:opacity .6s;transition:opacity .6s}
+  #photos.uihide .ui{opacity:0;pointer-events:none}
   @media(max-width:900px){
     .cmsg,.cwx,.cfete,.clune,.crugby{width:calc(50% - 10px);height:auto}
     html,body{overflow:auto}
@@ -359,6 +389,7 @@
   </div>
   <div class="foot" id="foot"></div>
 </div>
+<div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">&#9888;&#65039; Hors-ligne</span></div>
 <div id="photos"></div>
 <div id="vid"><button onclick="closeVid()">&#10005; Fermer</button></div>
 <script>
@@ -528,6 +559,13 @@ function tick(){
   }
 }
 function hm(iso){var t=new Date(iso);return pad(t.getHours())+"h"+pad(t.getMinutes());}
+function frNum(x){ return String(Math.round(x*10)/10).replace(".",","); } /* virgule francaise : 9,2 mm */
+/* Fraicheur des donnees + badge hors-ligne */
+function markUpdated(){ var d=new Date(), el=$("updated");
+  if(el){ el.innerHTML="Mis &agrave; jour &agrave; "+pad(d.getHours())+"h"+pad(d.getMinutes()); } }
+function netState(){ var b=$("netbadge"); if(b){ b.style.display=(navigator.onLine===false)?"inline-block":"none"; } }
+if(window.addEventListener){ window.addEventListener("online",netState,false); window.addEventListener("offline",netState,false); }
+netState();
 
 /* --------- Donnees (data/*.json servis par le site, mis a jour par GitHub Actions) --------- */
 function getJSON(url,ok,ko){
@@ -552,7 +590,7 @@ var WX_URL="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+
     "&timezone=Europe%2FParis&forecast_days=4";
 function loadWeather(){
   var done=false;
-  function ok(j){ if(done){return;} try{ renderWeather(j); done=true; }catch(e){} }
+  function ok(j){ if(done){return;} try{ renderWeather(j); done=true; markUpdated(); }catch(e){} }
   getJSON(bust("data/meteo.json"),
     function(j){ ok(j); if(!done){ getJSON(WX_URL,ok,weatherError); } },
     function(){ getJSON(WX_URL,ok,weatherError); });
@@ -572,7 +610,7 @@ function renderAprem(j){
     wind=Math.max(wind,H.wind_speed_10m[i]||0); gust=Math.max(gust,H.wind_gusts_10m[i]||0);
   }
   if(!n){ $("aprem").style.display="none"; return; }
-  var r=(pmax<20?"pas de pluie prévue":(pmax<50?"petit risque de pluie ("+pmax+" %)":"pluie probable ("+pmax+" %, "+(Math.round(rain*10)/10)+" mm)"));
+  var r=(pmax<20?"pas de pluie prévue":(pmax<50?"petit risque de pluie ("+pmax+" %)":"pluie probable ("+pmax+" %, "+frNum(rain)+" mm)"));
   var w="vent "+Math.round(wind)+" km/h"+(gust>=50?", rafales "+Math.round(gust)+" km/h":"");
   $("aprem").innerHTML="<b>Cet après-midi</b> : "+r+", "+w+".";
   $("aprem").style.display="block";
@@ -583,7 +621,7 @@ function loadFamWx(){
   x.onload=function(){ if(x.status!==200){ return; } try{ var j=JSON.parse(x.responseText), h='<div class="fwt">Chez les enfants</div>';
     for(var i=0;i<j.places.length;i++){ var p=j.places[i], w=wmo(p.code);
       h+='<div class="fwr"><span class="fwi">'+w[1]+'</span><b>'+esc(p.who)+'</b>&nbsp;&middot; '+esc(p.town)+'<span class="fwv">'+Math.round(p.temp)+'&deg; <small>('+Math.round(p.min)+'&deg;/'+Math.round(p.max)+'&deg;)</small></span></div>'; }
-    $("famwx").innerHTML=h; }catch(e){} };
+    $("famwx").innerHTML=h; markUpdated(); }catch(e){} };
   x.send();
 }
 /* Phrase du jour selon la meteo */
@@ -610,7 +648,7 @@ function renderWeather(j){
   var rain=(D.precipitation_sum[0]==null?0:D.precipitation_sum[0]);
   $("wxmeta").innerHTML=
     '<div><span>Min / Max</span>'+Math.round(D.temperature_2m_min[0])+'° / '+Math.round(D.temperature_2m_max[0])+'°</div>'+
-    '<div><span>Pluie</span>'+rain+' mm</div>'+
+    '<div><span>Pluie</span>'+frNum(rain)+' mm</div>'+
     '<div><span>Vent</span>'+Math.round(c.wind_speed_10m)+' km/h</div>';
   $("sun").innerHTML="☀️ Lever "+hm(D.sunrise[0])+" · Coucher "+hm(D.sunset[0]);
   SUN={rise:new Date(D.sunrise[0]).getTime(), set:new Date(D.sunset[0]).getTime()}; skyTint();
@@ -631,7 +669,7 @@ function renderWeather(j){
     var dt=new Date(D.time[i]+"T12:00:00");
     var wi=wmo(D.weather_code[i]);
     var pr=D.precipitation_probability_max?D.precipitation_probability_max[i]:null;
-    html+='<div class="r"><div class="n">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="i">'+wi[1]+'</div><div class="t">'+Math.round(D.temperature_2m_max[i])+'° <span>/ '+Math.round(D.temperature_2m_min[i])+'°</span></div>'+
+    html+='<div class="r"><div class="n">'+JOURS[dt.getDay()]+' '+dt.getDate()+'</div><div class="i">'+wi[1]+'</div><div class="t">'+Math.round(D.temperature_2m_min[i])+'° <span>/ '+Math.round(D.temperature_2m_max[i])+'°</span></div>'+
       '<div class="p">'+wi[0]+(pr!=null?' · 💧'+pr+' %':'')+'</div></div>';
   }
   $("forecast").innerHTML=html;
@@ -645,12 +683,12 @@ function loadNews(){
       h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
     }
     if(j.source){ $("newsSrc").innerHTML="&middot; "+esc(j.source); }
-    $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>';
+    $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>'; markUpdated();
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
 }
 /* --------- Rugby : prochain match, resultats, pronostics de la famille (/prono 27-18) --------- */
 var RUGBY=null;
-function loadRugby(){ getJSON(bust("data/rugby.json"),function(j){ RUGBY=j; renderRugby(); },function(){}); }
+function loadRugby(){ getJSON(bust("data/rugby.json"),function(j){ RUGBY=j; renderRugby(); markUpdated(); },function(){}); }
 function mDate(k){ var a=k.split("T"), d=a[0].split("-"), t=(a[1]||"00:00").split(":"); return new Date(+d[0],(+d[1])-1,+d[2],+t[0],+t[1]); }
 function advOf(m){ return m.home==="France"?m.away:m.home; }
 function pts(p,m){ /* 1 pt bon vainqueur, +1 ecart a 5 pres, +3 score exact */
@@ -665,10 +703,14 @@ function renderRugby(){
     var d=mDate(nx.kickoff), days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
     var cd=(now>=d?"&#128308; En cours !":(days===0?"Aujourd'hui":(days===1?"Demain":"Dans "+days+" jours")));
     h+='<div class="rlab">Prochain match &middot; '+esc(nx.comp||"")+'</div><div class="rmatch"><b>'+esc(nx.home)+'</b> &ndash; <b>'+esc(nx.away)+'</b></div>'+
-       '<div class="rwhen">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' &agrave; '+d.getHours()+'h'+pad(d.getMinutes())+(nx.venue?' &middot; '+esc(nx.venue):'')+'</div><div class="rcd">'+cd+'</div>';
+       '<div class="rwhen">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear()+' &agrave; '+d.getHours()+'h'+pad(d.getMinutes())+(nx.venue?' &middot; '+esc(nx.venue):'')+'</div><div class="rcd">'+cd+'</div>';
     var pl=pr[nx.key]||{}, ph="";
     for(var u in pl){ var p=pl[u]; ph+='<div class="rp"><span>'+esc(p.name)+'</span><b>France '+p.fr+' &ndash; '+p.adv+'</b></div>'; }
-    h+='<div class="rlab" style="margin-top:12px">Pronostics de la famille</div>'+(ph||'<div class="rnone">Aucun pour l\'instant : envoyez <b>/prono 27-18</b> dans Telegram (score de la France d\'abord).</div>');
+    var pnone;
+    if(FAM.locked||!famCode()){ pnone='<div class="rnone">&#128274; <b>Code famille requis</b> pour afficher les pronostics : saisissez-le dans l\'encadr&eacute; des messages.</div>'; }
+    else if(!FAM.loaded){ pnone='<div class="rnone">Chargement des pronostics&hellip;</div>'; }
+    else{ pnone='<div class="rnone">Aucun pour l\'instant : envoyez <b>/prono 27-18</b> dans Telegram (score de la France d\'abord).</div>'; }
+    h+='<div class="rlab" style="margin-top:12px">Pronostics de la famille</div>'+(ph||pnone);
   }else{ h+='<div class="rlab">Prochain match</div><div class="rnone">Le prochain match du XV de France sera affich&eacute; d&egrave;s qu\'il sera annonc&eacute;.</div>'; }
   $("rnext").innerHTML=h;
   var r=RUGBY.results||[], rh='<div class="rlab">Derniers r&eacute;sultats</div>', board={};
@@ -684,7 +726,8 @@ function renderRugby(){
   $("rres").innerHTML=rh;
 }
 /* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
-var FAM={key:null, photos:[], idx:0, mode:"dash", lastTouch:0, modeSince:new Date().getTime()};
+var FAM={key:null, photos:[], idx:0, mode:"dash", lastTouch:0, modeSince:new Date().getTime(), locked:false, loaded:false};
+var MSG_MAX=5; /* copie : jusqu'a 5 messages affiches (texte reduit si besoin, voir #msg.many) */
 function famCode(){
   var m=/[#&]k=([A-Za-z0-9-]+)/.exec(location.hash||"");
   if(m){ try{ localStorage.setItem("famcode",m[1]); history.replaceState(null,"",location.pathname); }catch(e){} }
@@ -721,6 +764,7 @@ function fetchMedia(file,mime,ok,ko){
   },ko||function(){});
 }
 function showKeyForm(bad){
+  FAM.locked=true; FAM.loaded=false; renderRugby();
   $("msg").innerHTML='<div class="msg"><div class="body" style="font-size:22px">'+(bad?"Code incorrect. ":"")+
     'Saisissez le code de la famille pour afficher les messages :</div><div class="keyform" style="margin-top:12px">'+
     '<input id="famin" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off"><button onclick="saveCode()">OK</button></div></div>';
@@ -749,6 +793,7 @@ setInterval(function(){
 },30000);
 function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function renderFamily(ix){
+  FAM.locked=false; FAM.loaded=true; markUpdated();
   var t=todayISO(), ms=[], i, lim=new Date().getTime()-24*3600000;
   /* 24 h glissantes : un message de 23h reste visible le lendemain, marque "Hier" */
   for(i=0;i<(ix.messages||[]).length;i++){ var mm=ix.messages[i], ts=msgTime(mm);
@@ -777,13 +822,14 @@ function renderFamily(ix){
     bh+='<div class="mitem bday"><div class="bdi">&#127874;</div><div class="bdt">Joyeux anniversaire<br><b>'+esc(bn[i])+'</b> !</div><div class="bdi">&#127881;</div></div>';
   }
   if(bn.length && !FAM.confetti){ FAM.confetti=true; confetti(); }
+  $("msg").className=(ms.length>3||bn.length)?"many":"";
   var sig=t+"|"+ms.length+"|"+(ms[0]?ms[0].id:"")+"|"+night+"|"+bn.join(",");
   if(sig!==famMsgSig){
     famMsgSig=sig;
     if(!ms.length){ $("msg").innerHTML=bh||'<div class="msg empty"><div class="body">Pas encore de message aujourd\'hui &#128140;</div></div>'; }
     else{
       var h=bh;
-      for(i=0;i<ms.length && i<3;i++){
+      for(i=0;i<ms.length && i<MSG_MAX;i++){
         var m=ms[i];
         var c=palOf(m.from||"?");
         var isNew=FAM.fresh && FAM.freshUntil>new Date().getTime() && (FAM.fresh.indexOf(String(m.id))>=0 || (m.pics && (function(){ for(var z=0;z<m.pics.length;z++){ if(FAM.fresh.indexOf(String(m.pics[z].id))>=0){ return true; } } return false; })()));
@@ -807,8 +853,8 @@ function renderFamily(ix){
       var olds=$("msg").getElementsByTagName("img");
       for(var oi=0;oi<olds.length;oi++){ if(olds[oi].src&&olds[oi].src.indexOf("blob:")===0){ URL.revokeObjectURL(olds[oi].src); } }
       $("msg").innerHTML=h;
-      for(i=0;i<ms.length && i<3;i++){ if(ms[i].type==="audio"){ prepAudio(ms[i]); } }
-      for(i=0;i<ms.length && i<3;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
+      for(i=0;i<ms.length && i<MSG_MAX;i++){ if(ms[i].type==="audio"){ prepAudio(ms[i]); } }
+      for(i=0;i<ms.length && i<MSG_MAX;i++){ if(ms[i].type==="photo"){ for(var q2=0;q2<ms[i].pics.length && q2<3;q2++){ (function(m){ fetchMedia(m.file,m.mime,function(u){ var el=$("mi"+m.id); if(el){el.src=u;} }); })(ms[i].pics[q2]); } } }
     }
   }
   renderBirthdays(ix.birthdays||[]);
@@ -898,18 +944,34 @@ function refreshPage(){ var b=document.querySelector(".refbtn"); if(b){b.innerHT
 function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
 /* Diaporama : defile seul toutes les 10 s ; fleches et balayage pour naviguer,
    bouton "Toutes les photos" pour une vue d'ensemble par pages de 8. */
-var PH={manualUntil:0, gpage:0};
+var PH={manualUntil:0, gpage:0, uiTimer:null};
+function hideUI(){ var g=$("pgridbox");
+  if(FAM.mode==="photos" && !(g&&g.innerHTML)){ $("photos").className="uihide"; } }
+function pokeUI(){ /* un toucher reaffiche les controles, puis ils s'effacent apres 4,5 s */
+  if(FAM.mode!=="photos"){ return; }
+  $("photos").className="";
+  if(PH.uiTimer){ clearTimeout(PH.uiTimer); }
+  PH.uiTimer=setTimeout(hideUI,4500);
+}
+document.addEventListener("touchstart",function(){ pokeUI(); },false);
+document.addEventListener("click",function(){ pokeUI(); },false);
 function showPhotos(){
   var box=$("photos"); FAM.mode="photos"; FAM.modeSince=new Date().getTime(); box.style.display="block";
-  if(!FAM.photos.length){ box.innerHTML='<div class="empty">Pas encore de photos.<br>Envoyez-en dans le groupe Telegram de la famille &#128247;</div><button class="pbtn pback" onclick="showDash(true)">&#10005; Retour</button>'; return; }
-  box.innerHTML='<div class="clk" id="pclk"></div><div class="cap" id="pcap"></div>'+
-    '<button class="pbtn pback" onclick="showDash(true)">&#10005; Retour</button>'+
-    '<button class="pbtn pgrid" onclick="showGrid(0)">&#9638; Toutes les photos</button>'+
-    '<button class="parr pl" onclick="stepPhoto(-1)">&#8249;</button><button class="parr pr" onclick="stepPhoto(1)">&#8250;</button>'+
+  if(!FAM.photos.length){
+    var etx;
+    if(FAM.locked||!famCode()){ etx='&#128274; Code famille requis.<br>Les photos de la famille sont prot&eacute;g&eacute;es : saisissez le code de la famille dans l\'encadr&eacute; des messages pour les afficher.'; }
+    else if(!FAM.loaded){ etx='Chargement des photos&hellip;'; }
+    else{ etx='Pas encore de photos.<br>Envoyez-en dans le groupe Telegram de la famille &#128247;'; }
+    box.innerHTML='<div class="empty">'+etx+'</div><button class="pbtn pback" onclick="showDash(true)">&#10005; Retour</button>'; return; }
+  box.innerHTML='<div class="clk ui" id="pclk"></div><div class="cap ui" id="pcap"></div>'+
+    '<button class="pbtn pback ui" onclick="showDash(true)">&#10005; Retour</button>'+
+    '<button class="pbtn pgrid ui" onclick="showGrid(0)">&#9638; Toutes les photos</button>'+
+    '<button class="parr pl ui" onclick="stepPhoto(-1)">&#8249;</button><button class="parr pr ui" onclick="stepPhoto(1)">&#8250;</button>'+
     '<div id="pgridbox"></div>';
+  pokeUI();
   nextPhoto(); if(photoTimer){clearInterval(photoTimer);} photoTimer=setInterval(function(){ if(new Date().getTime()>PH.manualUntil && !$("pgridbox").innerHTML){ nextPhoto(); } },10000);
 }
-function manual(){ PH.manualUntil=new Date().getTime()+60000; FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime(); }
+function manual(){ PH.manualUntil=new Date().getTime()+60000; FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime(); pokeUI(); }
 function stepPhoto(d){ manual(); var n=FAM.photos.length; if(!n){ return; } showPhotoAt((FAM.idx+d+n)%n); }
 function nextPhoto(){
   if(FAM.mode!=="photos"||!FAM.photos.length){ return; }
@@ -958,7 +1020,8 @@ function showDash(byTouch){
   FAM.mode="dash"; FAM.modeSince=new Date().getTime();
   var box=$("photos"), im=box.getElementsByTagName("img");
   for(var i=0;i<im.length;i++){ if(im[i].src){ URL.revokeObjectURL(im[i].src); } }
-  box.innerHTML=""; box.style.display="none";
+  box.innerHTML=""; box.style.display="none"; box.className="";
+  if(PH.uiTimer){ clearTimeout(PH.uiTimer); PH.uiTimer=null; }
   if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
 }
 /* Alternance auto : 5 min dashboard, 2 min photos (le jour, s'il y a des photos et personne ne touche) */
@@ -994,14 +1057,15 @@ function confetti(){
 }
 /* Decor de saison : flocons l'hiver, petales au printemps, papillons l'ete, feuilles l'automne. */
 (function(){
-  var m=new Date().getMonth(), d=new Date().getDate(), set, n=12;
-  if(m===11||m<=1){ set=["&#10052;","&#10053;","&#10054;"]; if(m===11&&d>=24&&d<=26){ set=set.concat(["&#10024;","&#11088;"]); } }
+  var m=new Date().getMonth(), d=new Date().getDate(), set, n=12, slow=1;
+  if(m===11||m<=1){ set=["&#10052;","&#10053;","&#10054;"]; n=6; slow=1.8; /* flocons adoucis : moins nombreux, plus lents */
+    if(m===11&&d>=24&&d<=26){ set=set.concat(["&#10024;","&#11088;"]); } }
   else if(m<=4){ set=["&#127800;","&#127801;","&#127799;"]; n=9; }
   else if(m<=7){ set=["&#129419;","&#127803;"]; n=6; }
   else { set=["&#127810;","&#127809;","&#127811;"]; n=10; }
   var box=document.createElement("div"); box.id="decor"; var h="";
   for(var i=0;i<n;i++){
-    var left=Math.round(Math.random()*96), dur=14+Math.random()*14, delay=-Math.random()*dur, size=18+Math.round(Math.random()*16);
+    var left=Math.round(Math.random()*96), dur=(14+Math.random()*14)*slow, delay=-Math.random()*dur, size=(slow>1?13:18)+Math.round(Math.random()*(slow>1?9:16));
     h+='<span style="left:'+left+'%;font-size:'+size+'px;-webkit-animation-duration:'+dur+'s;animation-duration:'+dur+'s;-webkit-animation-delay:'+delay+'s;animation-delay:'+delay+'s">'+set[i%set.length]+'</span>';
   }
   box.innerHTML=h; if(!$("decor")){ document.body.appendChild(box); }
