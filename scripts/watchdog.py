@@ -8,10 +8,10 @@ publiees (actualites / rugby, regenerees toutes les 30 min) datent de plus de
 3 heures, le robot previent le groupe Telegram familial, une seule fois par
 episode, puis signale le retablissement.
 
-Lance par .github/workflows/surveillance.yml (branche principale uniquement,
-les planifications GitHub ne tournent pas sur les autres branches).
-Secret requis : TELEGRAM_TOKEN. L'identifiant du groupe est lu dans
-data/tg_state.json (deja publie par telegram_sync.py).
+Appelee par telegram_sync.py a chaque passage (toutes les 5 min), l'etat
+d'alerte vivant dans data/tg_state.json deja enregistre par son workflow :
+aucun workflow supplementaire a creer. Peut aussi etre lancee seule.
+Secret requis : TELEGRAM_TOKEN.
 """
 import datetime as dt
 import json
@@ -82,31 +82,41 @@ def send(token, chat_id, text):
         raise RuntimeError("Telegram sendMessage: %s" % j.get("description"))
 
 
+def run(token, chat_id, state, now=None, stamps=None, sender=send):
+    """Verifie et alerte si besoin. Retourne le nouvel etat a persister.
+
+    Si l'envoi echoue, l'exception remonte et l'etat n'est pas avance :
+    l'alerte sera retentee au prochain passage.
+    """
+    now = now or dt.datetime.now(PARIS)
+    stamps = data_stamps() if stamps is None else stamps
+    action, new_state = decide(now, stamps, state)
+    newest = max(stamps) if stamps else None
+    age = ("inconnue" if newest is None
+           else "%.1f h" % ((now - newest).total_seconds() / 3600.0))
+    print("Surveillance : donnees les plus recentes, age %s, action : %s" % (age, action))
+    if action == "alert":
+        sender(token, chat_id,
+               "⚠️ Cadre de Papi et Mamie : les données du tableau de bord ne sont "
+               "plus mises à jour depuis plus de 3 heures (âge des dernières : %s). "
+               "La chaîne de génération semble arrêtée ; la tablette affiche "
+               "peut-être des informations périmées. (Surveillance côté serveur : "
+               "elle ne détecte pas une tablette éteinte ou sans Wi-Fi.)" % age)
+    elif action == "recovered":
+        sender(token, chat_id,
+               "✅ Cadre de Papi et Mamie : les données du tableau de bord sont "
+               "de nouveau à jour.")
+    return new_state
+
+
 def main():
     token = os.environ.get("TELEGRAM_TOKEN", "").strip()
     chat_id = load_json(TG_STATE, {}).get("chat_id")
     if not token or chat_id is None:
         print("TELEGRAM_TOKEN ou groupe familial inconnu : rien a faire.")
         return
-    now = dt.datetime.now(PARIS)
-    stamps = data_stamps()
     state = load_json(STATE, {})
-    action, new_state = decide(now, stamps, state)
-    newest = max(stamps) if stamps else None
-    age = ("inconnue" if newest is None
-           else "%.1f h" % ((now - newest).total_seconds() / 3600.0))
-    print("Donnees les plus recentes : age %s, action : %s" % (age, action))
-    if action == "alert":
-        send(token, chat_id,
-             "⚠️ Cadre de Papi et Mamie : les données du tableau de bord ne sont "
-             "plus mises à jour depuis plus de 3 heures (âge des dernières : %s). "
-             "La chaîne de génération semble arrêtée ; la tablette affiche "
-             "peut-être des informations périmées. (Surveillance côté serveur : "
-             "elle ne détecte pas une tablette éteinte ou sans Wi-Fi.)" % age)
-    elif action == "recovered":
-        send(token, chat_id,
-             "✅ Cadre de Papi et Mamie : les données du tableau de bord sont "
-             "de nouveau à jour.")
+    new_state = run(token, chat_id, state)
     if new_state != state:
         with open(STATE, "w", encoding="utf-8") as f:
             json.dump(new_state, f)

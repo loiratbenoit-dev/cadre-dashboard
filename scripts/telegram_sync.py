@@ -323,6 +323,15 @@ def main():
         index["updated"] = dt.datetime.now(PARIS).isoformat()
         with open(index_path, "wb") as out:
             out.write(enc(key, json.dumps(index, ensure_ascii=False).encode()))
+    # Surveillance : alerte le groupe si les donnees generees (meteo/actus/rugby)
+    # datent de plus de 3 h. Etat dans tg_state.json, deja enregistre par le workflow.
+    # Ne detecte pas une tablette eteinte/sans Wi-Fi (site statique, sans backend).
+    if state.get("chat_id") is not None:
+        try:
+            import watchdog
+            state["watchdog"] = watchdog.run(token, state["chat_id"], state.get("watchdog") or {})
+        except Exception as e:
+            print("Surveillance impossible : %s" % e)
     with open(STATE, "w", encoding="utf-8") as f:
         json.dump(state, f)
     print("%d mise(s) a jour lue(s), %d message(s), %d photo(s)." % (
