@@ -465,6 +465,120 @@
     .cmsg,.cwx,.cfete,.clune,.crugby{width:calc(50% - 10px);height:auto}
     html,body{overflow:auto}
   }
+
+  /* ===== Correctif debordement 2026-12-20 : hauteurs adaptatives (vh/clamp) =====
+     Cause : cartes en % de hauteur mais contenu en px fixes calcule trop grand
+     (meteo ~429px pour ~360px utiles a 1280x800, rugby ~332px pour ~249px),
+     donc coupe en silence par overflow:hidden a toutes les resolutions.
+     Ici : contenu secondaire en clamp(...,vh,...) qui suit la hauteur reelle,
+     tailles principales inchangees a 1280x800, paliers compacts sous 760px. */
+  body{padding:6px 10px}
+  header{padding:0 4px 4px}
+  .saint,.dicton{line-height:1.18}
+  .wrap{max-width:1680px;margin:0 auto}
+  header .hello{font-size:clamp(32px,3.1vw,44px)}
+  .clock .time{font-size:clamp(48px,7vh,64px)}
+  .clock .date{font-size:clamp(17px,2.6vh,23px)}
+  .sun{font-size:clamp(14px,2.1vh,18px)}
+  .saint{font-size:clamp(15px,2.3vh,20px)}
+  .dicton{font-size:clamp(14px,2.1vh,18px)}
+  .navbtn{font-size:clamp(15px,2.2vh,19px);padding:clamp(6px,1.1vh,10px) 18px;margin-bottom:5px}
+  .grid{margin:-6px}
+  .card{margin:6px;padding:clamp(8px,1.3vh,14px) 16px;display:flex;flex-direction:column}
+  #msg.many .mitem{padding-top:5px;padding-bottom:5px;margin-bottom:5px}
+  #msg.many .mitem .from{font-size:14px}
+  .card>*{flex-shrink:0}
+  .cmsg,.cwx{height:calc(55.5% - 12px)}
+  .cfete,.clune,.crugby{height:calc(44.5% - 12px)}
+  .card h2{font-size:clamp(13px,1.9vh,16px);margin-bottom:clamp(4px,.8vh,9px)}
+  #msg{flex:1;min-height:0;height:auto;overflow:hidden}
+  .mitem .body{font-size:clamp(30px,4.25vh,38px)}
+  #msg.many .mitem .body{font-size:clamp(27px,3.75vh,34px)}
+  /* Meteo : tient dans la carte, previsions poussees en bas si place libre */
+  .wx-temp{font-size:clamp(52px,7.75vh,68px)}
+  .wx-ico .ic24{width:clamp(52px,7.75vh,68px);height:auto}
+  .wx-desc{font-size:clamp(16px,2.4vh,21px)}
+  .wxphrase{font-size:clamp(14px,2vh,19px);margin:3px 0 1px;line-height:1.2}
+  .wx-meta{margin-top:4px}
+  .wx-meta div{font-size:clamp(14px,2vh,19px);margin-right:22px;line-height:1.2}
+  .wx-meta div span{font-size:clamp(12px,1.8vh,15px)}
+  .aprem{margin-top:5px;padding:clamp(4px,.8vh,8px) 12px;font-size:clamp(13px,1.9vh,17px);line-height:1.25}
+  .famwx{margin-top:5px;padding-top:4px}
+  .fwt{font-size:clamp(11px,1.7vh,14px);margin-bottom:2px}
+  .fwr{font-size:clamp(13px,1.9vh,17px);padding:1px 0;line-height:1.25}
+  .fcs{margin-top:auto;padding-top:5px}
+  .fcs .r{padding:1px 0;font-size:clamp(13px,1.9vh,17px);line-height:1.25}
+  .fcs .r .p{font-size:clamp(12px,1.8vh,15px)}
+  /* Fetes / lune */
+  #avent{margin-bottom:6px}
+  .avt{font-size:clamp(13px,2vh,17px);margin-bottom:4px}
+  .avg span{line-height:clamp(17px,2.6vh,23px);font-size:13px}
+  .row{padding:clamp(3px,.7vh,7px) 0}
+  .row .tx{font-size:clamp(15px,2.3vh,20px)}
+  .row .tx small{font-size:clamp(12px,1.9vh,16px)}
+  .row .cd{font-size:clamp(14px,2.1vh,18px)}
+  .moon .mi .ic24{width:clamp(38px,5.7vh,52px);height:auto}
+  .moon .mt b{font-size:clamp(16px,2.4vh,21px)}
+  .moon .mt span{font-size:clamp(13px,2vh,17px)}
+  .tip{margin-top:7px;padding:clamp(6px,1.1vh,10px) 12px;font-size:clamp(14px,2.1vh,18px);line-height:1.28}
+  /* Rugby : actus toujours visibles, poussees en bas de carte si place libre */
+  .rlab,.rsub{font-size:clamp(11px,1.7vh,14px)}
+  .rmatch{font-size:clamp(19px,2.8vh,26px)}
+  .rwhen{font-size:clamp(12px,1.8vh,16px);margin-top:1px}
+  .rcd{font-size:clamp(13px,1.9vh,17px);padding:2px 11px;margin-top:3px}
+  .rp{font-size:clamp(13px,1.9vh,17px);padding:1px 0}
+  .rnone{font-size:clamp(12px,1.8vh,15px);line-height:1.28}
+  .rr{font-size:clamp(13px,1.9vh,17px);padding:clamp(2px,.6vh,5px) 10px;margin-bottom:3px;line-height:1.25}
+  .rr small{font-size:12px}
+  .rsub{margin-top:auto;padding-top:7px;margin-bottom:2px}
+  .news .row{padding:clamp(3px,.7vh,6px) 0}
+  .news .row .tx{font-size:clamp(13px,1.9vh,17px);line-height:1.25}
+  .news .row .tx small{display:inline;font-size:clamp(11px,1.6vh,13px);margin-left:8px}
+  /* Pastille fraicheur : dans l'en-tete, ne recouvre plus aucune carte */
+  #fresh{position:static;display:inline-block;margin-top:3px;font-size:12px;padding:1px 10px;pointer-events:none;line-height:1.3}
+  /* Champ code : exemple entierement visible, champ flexible */
+  .keyform{display:flex;max-width:520px}
+  .keyform input{flex:1;min-width:0;width:auto;font-size:20px;letter-spacing:1px;padding:9px 12px}
+  .keyform button{font-size:20px;padding:9px 18px}
+  /* Securite : si un contenu imprevu depasse, ce sont les blocs du milieu qui
+     se reduisent, jamais les previsions ni les actualites (toujours visibles) */
+  .cwx .aprem,.cwx .famwx{flex-shrink:1;min-height:0;overflow:hidden}
+  .cwx .fcs{flex-shrink:0}
+  .crugby .rgrid{flex-shrink:1;min-height:0;overflow:hidden}
+  .crugby .rsub,.crugby #news{flex-shrink:0}
+  .cfete #avent{flex-shrink:1;min-height:0;overflow:hidden}
+  .cfete #fetes{flex-shrink:0}
+  /* Palier compact : ecrans bas (~700px) */
+  @media(max-height:760px){
+    body{padding:6px 10px}
+    .clock .time{font-size:44px}.clock .date{font-size:16px}.sun{font-size:13px}
+    header .hello{font-size:29px}
+    .navbtn{font-size:14px;padding:5px 14px;margin-bottom:3px}
+    .saint{font-size:14px}.dicton{font-size:13px;margin-top:1px}
+    #fresh{font-size:11px;margin-top:3px}
+    .card{padding:8px 13px}
+    .card h2{font-size:12px;margin-bottom:3px}
+    .wx-temp{font-size:46px}.wx-ico .ic24{width:46px}
+    .wx-desc{font-size:14px}.wxphrase{font-size:13px}
+    .wx-meta div{font-size:14px}.wx-meta div span{font-size:11px}
+    .aprem{font-size:13px;padding:4px 10px}
+    .fwr{font-size:13px}.fcs .r{font-size:13px;padding:1px 0}.fcs .r .p{font-size:11px}
+    .avg span{line-height:16px;font-size:11px}.avt{font-size:12px}
+    .row .tx{font-size:14px}.row .tx small{font-size:11px}.row{padding:2px 0}
+    .tip{font-size:13px}.moon .mt b{font-size:15px}.moon .mt span{font-size:12px}
+    .rmatch{font-size:19px}.rwhen{font-size:12px}.rcd{font-size:13px}
+    .rp,.rr{font-size:13px}.rnone{font-size:12px}
+    .news .row .tx{font-size:13px}.news .row .tx small{display:none}
+    #msg.many .mitem .body{font-size:26px}
+    .mitem .body{font-size:29px}
+  }
+  /* Tres bas : on prefere defiler que couper en silence */
+  @media(max-height:660px) and (min-width:901px){
+    html,body{overflow:auto}
+    .wrap{height:auto}
+    .grid{flex:none}
+    .cmsg,.cwx,.cfete,.clune,.crugby{height:auto;min-height:0}
+  }
 </style>
 </head>
 <body>
@@ -481,6 +595,7 @@
       <div class="btns"><button class="navbtn" onclick="goPhotos()"><svg class="ic24" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16.5l-5-5L7 20.5"/></svg>Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir"><svg class="ic24" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/></svg></button></div>
       <div class="saint" id="saint">Saint du jour : &mdash;</div>
       <div class="dicton" id="dicton"></div>
+      <div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">Hors-ligne</span></div>
     </div>
   </header>
   </div></div>
@@ -529,7 +644,6 @@
   </div>
   <div class="foot" id="foot"></div>
 </div>
-<div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">Hors-ligne</span></div>
 <div id="photos"></div>
 <div id="bdayfull" onclick="closeBirthdayFull()"></div>
 <div id="backpill"></div>
@@ -889,12 +1003,14 @@ function renderRugby(){
     var cd=(now>=d?'<span class="livedot"></span>En cours !':(days===0?"Aujourd'hui":(days===1?"Demain":"Dans "+days+" jours")));
     h+='<div class="rlab">Prochain match &middot; '+esc(nx.comp||"")+'</div><div class="rmatch"><b>'+esc(nx.home)+'</b> &ndash; <b>'+esc(nx.away)+'</b></div>'+
        '<div class="rwhen">'+JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear()+' &agrave; '+d.getHours()+'h'+pad(d.getMinutes())+(nx.venue?' &middot; '+esc(nx.venue):'')+'</div><div class="rcd">'+cd+'</div>';
-    var pl=pr[nx.key]||{}, ph="";
-    for(var u in pl){ var p=pl[u]; ph+='<div class="rp"><span>'+esc(p.name)+'</span><b>France '+p.fr+' &ndash; '+p.adv+'</b></div>'; }
+    var pl=pr[nx.key]||{}, ph="", pn=0, ptot=0;
+    for(var u in pl){ ptot++; }
+    for(var u in pl){ if(pn>=4){ break; } pn++; var p=pl[u]; ph+='<div class="rp"><span>'+esc(p.name)+'</span><b>France '+p.fr+' &ndash; '+p.adv+'</b></div>'; }
+    if(ptot>4){ ph+='<div class="rnone">+ '+(ptot-4)+' autre'+(ptot-4>1?'s':'')+' pronostic'+(ptot-4>1?'s':'')+'</div>'; }
     var pnone;
-    if(FAM.locked||!famCode()){ pnone='<div class="rnone">'+ico("lock",18)+' <b>Code famille requis</b> pour afficher les pronostics : saisissez-le dans l\'encadr&eacute; des messages.</div>'; }
+    if(FAM.locked||!famCode()){ pnone='<div class="rnone">'+ico("lock",18)+' <b>Code famille requis</b> pour les pronostics (code dans l\'encadr&eacute; messages).</div>'; }
     else if(!FAM.loaded){ pnone='<div class="rnone">Chargement des pronostics&hellip;</div>'; }
-    else{ pnone='<div class="rnone">Aucun pour l\'instant : envoyez <b>/prono 27-18</b> dans Telegram (score de la France d\'abord).</div>'; }
+    else{ pnone='<div class="rnone">Aucun : envoyez <b>/prono 27-18</b> dans Telegram.</div>'; }
     h+='<div class="rlab" style="margin-top:12px">Pronostics de la famille</div>'+(ph||pnone);
   }else{ h+='<div class="rlab">Prochain match</div><div class="rnone">Le prochain match du XV de France sera affich&eacute; d&egrave;s qu\'il sera annonc&eacute;.</div>'; }
   $("rnext").innerHTML=h;
@@ -907,7 +1023,7 @@ function renderRugby(){
     for(var uu in pr[mm.key]){ var pp=pr[mm.key][uu]; if(!board[uu]){ board[uu]={name:pp.name,p:0}; } board[uu].p+=pts(pp,mm); } }
   var bl=[]; for(var b in board){ bl.push(board[b]); } bl.sort(function(a,b){ return b.p-a.p; });
   if(bl.length){ rh+='<div class="rlab" style="margin-top:12px">Classement des pronostics</div>';
-    for(i=0;i<bl.length && i<5;i++){ rh+='<div class="rp"><span>'+(i===0?ico("trophy",19)+" ":(i+1)+". ")+esc(bl[i].name)+'</span><b>'+bl[i].p+' pt'+(bl[i].p>1?'s':'')+'</b></div>'; } }
+    for(i=0;i<bl.length && i<3;i++){ rh+='<div class="rp"><span>'+(i===0?ico("trophy",19)+" ":(i+1)+". ")+esc(bl[i].name)+'</span><b>'+bl[i].p+' pt'+(bl[i].p>1?'s':'')+'</b></div>'; } }
   $("rres").innerHTML=rh;
 }
 /* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
