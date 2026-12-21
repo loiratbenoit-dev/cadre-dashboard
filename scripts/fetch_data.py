@@ -382,8 +382,10 @@ def main():
         except Exception as e:  # une source en panne ne bloque pas les autres
             print("ECHEC", fn.__name__, repr(e), file=sys.stderr)
             failed.append(fn.__name__)
-    if "meteo" in failed:
-        sys.exit(1)
+    # Ne jamais faire echouer le job : sinon l'etape Enregistrer est sautee
+    # et meme les sources reussies (presse) ne sont pas publiees.
+    if failed:
+        print("sources en echec :", ", ".join(failed), file=sys.stderr)
 
 
 if __name__ == "__main__":
