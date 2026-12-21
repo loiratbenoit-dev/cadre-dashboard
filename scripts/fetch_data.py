@@ -144,7 +144,7 @@ def _parse_article(page):
             except Exception:
                 txt = m.group(1)
             txt = _clean_text(txt)
-            if len(txt) > 40:
+            if len(txt) > 40 and "security service" not in txt.lower() and "not a bot" not in txt.lower():
                 out["summary"] = txt[:700]
                 break
     paras = []
@@ -271,48 +271,107 @@ def article_text(link, title=""):
             return rss
     return fallback
 
+def _rss_items(url):
+    root = ET.fromstring(_fetch(url, timeout=20)[1].encode("utf-8", "replace"))
+    out = []
+    for it in root.iter("item"):
+        title = _clean_text(it.findtext("title") or "")
+        link = (it.findtext("link") or "").strip()
+        desc = ""
+        for tag in ("{http://purl.org/rss/1.0/modules/content/}encoded", "description"):
+            if it.findtext(tag):
+                desc = _clean_text(it.findtext(tag))
+                if len(desc) > 60:
+                    break
+        when, ts = "", 0
+        pub = it.findtext("pubDate")
+        if pub:
+            try:
+                d = email.utils.parsedate_to_datetime(pub).astimezone(dt.timezone(dt.timedelta(hours=1)))
+                when, ts = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute), d.timestamp()
+            except Exception:
+                pass
+        if title and link:
+            out.append({"title": title, "when": when, "link": link, "ts": ts, "desc": desc})
+    return out
+
 def news():
-    # Actualites du XV de France (choix Benoit 12/12) : Google Actualites, sinon L'Equipe Rugby, sinon Rugbyrama.
-    sources = ["https://news.google.com/rss/search?q=%22XV+de+France%22+rugby&hl=fr&gl=FR&ceid=FR:fr",
-               "https://dwh.lequipe.fr/api/edito/rss?path=/Rugby/",
-               "https://www.rugbyrama.fr/rss.xml"]
-    last = None
-    for url in sources:
+    # Actualites XV de France : les editeurs bloquent le robot (anti-bot), donc
+    # source principale = flux RSS rugby dont la description contient le chapo,
+    # lisible tel quel sur la tablette. Extraction directe en bonus seulement.
+    feeds = [("Rugbyrama", "https://www.rugbyrama.fr/rss.xml"),
+             ("Midi Olympique", "https://www.midi-olympique.fr/rss.xml"),
+             ("L'Équipe", "https://dwh.lequipe.fr/api/edito/rss?path=/Rugby/"),
+             ("RMC Sport", "https://rmcsport.bfmtv.com/rss/rugby/"),
+             ("franceinfo", "https://www.franceinfo.fr/sports.rss")]
+    cands = []
+    for name, url in feeds:
         try:
-            root = ET.fromstring(get(url))
-            items = []
-            for it in root.iter("item"):
-                title = re.sub(r"\s+-\s+[^-]{2,40}$", "", (it.findtext("title") or "").strip()) \
-                    if "google" in url else (it.findtext("title") or "").strip()
-                link = (it.findtext("link") or "").strip()
-                if not title:
-                    continue
-                when, ts = "", 0
-                pub = it.findtext("pubDate")
-                if pub:
-                    try:
-                        d = email.utils.parsedate_to_datetime(pub).astimezone(
-                            dt.timezone(dt.timedelta(hours=1)))
-                        when = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute)
-                        ts = d.timestamp()
-                    except Exception:
-                        pass
-                items.append({"title": title, "when": when, "link": link, "ts": ts,
-                              "publisher": (it.findtext("source") or "").strip()})
-            items.sort(key=lambda x: -x["ts"])
-            items = [{"title": x["title"], "when": x["when"], "link": x["link"], "publisher": x.get("publisher", "")} for x in items[:4]]
-            for x in items[:2]:  # seuls les 2 titres affiches sont cliquables
-                x["link"] = resolve_google_news(x["link"])
-                x.update(article_text(x["link"], x["title"]))
-            assert items, "aucun titre"
-            src = "Google Actualités" if "google" in url else ("L'Équipe" if "lequipe" in url else "Rugbyrama")
-            save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
-                               "source": src, "items": items})
-            return
+            got = _rss_items(url)
+            print("flux", name, len(got), "titres, chapos", sum(1 for x in got if len(x["desc"]) > 80))
+            for x in got:
+                x["publisher"] = name
+            cands += got
         except Exception as e:
-            print("source presse KO", url, repr(e))
-            last = e
-    raise last
+            print("flux KO", name, repr(e))
+    keys = ("xv de france", "bleus", "galthié", "dupont", "équipe de france")
+    picked = [x for x in cands if any(k in (x["title"] + " " + x["desc"]).lower() for k in keys)]
+    picked.sort(key=lambda x: -x["ts"])
+    seen, items = set(), []
+    for x in picked:
+        k = x["title"].lower()[:60]
+        if k in seen:
+            continue
+        seen.add(k)
+        item = {"title": x["title"], "when": x["when"], "link": x["link"], "publisher": x["publisher"]}
+        if len(x["desc"]) > 60:
+            item["summary"] = x["desc"][:900]
+            paras = [p for p in re.split(r"(?<=[.!?])\s+", x["desc"]) if len(p) > 40]
+            if len(x["desc"]) >= 250:
+                item["text"] = paras
+        items.append(item)
+        if len(items) >= 4:
+            break
+    if len(items) >= 2:
+        for x in items[:2]:
+            extra = article_text(x["link"], x["title"])
+            if extra.get("text"):
+                x["text"] = extra["text"]
+            if extra.get("summary") and not x.get("summary"):
+                x["summary"] = extra["summary"]
+        save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
+                           "source": "Flux rugby", "items": items})
+        return
+    # Repli historique : Google Actualites
+    root = ET.fromstring(get("https://news.google.com/rss/search?q=%22XV+de+France%22+rugby&hl=fr&gl=FR&ceid=FR:fr"))
+    items = []
+    for it in root.iter("item"):
+        title = re.sub(r"\s+-\s+[^-]{2,40}$", "", (it.findtext("title") or "").strip())
+        link = (it.findtext("link") or "").strip()
+        if not title:
+            continue
+        when, ts = "", 0
+        pub = it.findtext("pubDate")
+        if pub:
+            try:
+                d = email.utils.parsedate_to_datetime(pub).astimezone(dt.timezone(dt.timedelta(hours=1)))
+                when, ts = "%s à %dh%02d" % (fr_date(d), d.hour, d.minute), d.timestamp()
+            except Exception:
+                pass
+        items.append({"title": title, "when": when, "link": link, "ts": ts,
+                      "publisher": (it.findtext("source") or "").strip()})
+    items.sort(key=lambda x: -x["ts"])
+    items = [{"title": x["title"], "when": x["when"], "link": x["link"], "publisher": x["publisher"]} for x in items[:4]]
+    for x in items[:2]:
+        x["link"] = resolve_google_news(x["link"])
+        extra = article_text(x["link"], x["title"])
+        if extra.get("text"):
+            x["text"] = extra["text"]
+        if extra.get("summary"):
+            x["summary"] = extra["summary"]
+    assert items, "aucun titre"
+    save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
+                       "source": "Google Actualités", "items": items})
 
 
 # Matchs du XV de France connus a l'avance (calendrier officiel du Tournoi 2027, heures de Paris).
