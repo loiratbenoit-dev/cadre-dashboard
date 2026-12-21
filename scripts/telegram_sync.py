@@ -275,6 +275,9 @@ def main():
                 mp3 = to_mp3(data)
                 if mp3:
                     data, mime = mp3, "audio/mpeg"
+                else:
+                    # Repli honnete : on garde l'OGG chiffre, la tablette dira s'il est illisible.
+                    print("Vocal conserve en %s (conversion MP3 impossible)." % mime)
             if data is None:
                 item["text"] = (text + " (fichier trop lourd pour le cadre)").strip()
                 item["type"] = "text"
@@ -283,6 +286,8 @@ def main():
                 with open(os.path.join(TG, name), "wb") as out:
                     out.write(enc(key, data))
                 item.update(type=kind, file="data/tg/" + name, mime=mime)
+                if f.get("duration"):
+                    item["duration"] = int(f["duration"])
                 if kind == "photo":
                     index["photos"].append({"id": item["id"], "file": item["file"], "from": who, "date": item["date"],
                                             "text": text})
@@ -318,6 +323,15 @@ def main():
         index["updated"] = dt.datetime.now(PARIS).isoformat()
         with open(index_path, "wb") as out:
             out.write(enc(key, json.dumps(index, ensure_ascii=False).encode()))
+    # Surveillance : alerte le groupe si les donnees generees (meteo/actus/rugby)
+    # datent de plus de 3 h. Etat dans tg_state.json, deja enregistre par le workflow.
+    # Ne detecte pas une tablette eteinte/sans Wi-Fi (site statique, sans backend).
+    if state.get("chat_id") is not None:
+        try:
+            import watchdog
+            state["watchdog"] = watchdog.run(token, state["chat_id"], state.get("watchdog") or {})
+        except Exception as e:
+            print("Surveillance impossible : %s" % e)
     with open(STATE, "w", encoding="utf-8") as f:
         json.dump(state, f)
     print("%d mise(s) a jour lue(s), %d message(s), %d photo(s)." % (
