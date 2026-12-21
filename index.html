@@ -213,6 +213,21 @@
   .gt img{width:100%;height:100%;object-fit:cover;display:block}
   .gt span{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;color:#fff;font-size:20px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
   .gnav{display:flex;justify-content:space-between;margin-top:12px}
+  .gt.marked{outline:6px solid #e11d48;outline-offset:-6px}
+  .gt.marked img{opacity:.45}
+  .gt .mark{display:none;position:absolute;top:8px;right:8px;width:54px;height:54px;border-radius:50%;background:#e11d48;color:#fff;font-size:36px;font-weight:900;line-height:54px;text-align:center;z-index:2}
+  .gt.marked .mark{display:block}
+  .tribtn{background:rgba(255,255,255,.22);color:#fff;font-size:20px;padding:10px 20px}
+  .tribtn.on{background:#e11d48;color:#fff}
+  .tribar{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:24px;font-weight:800;margin-top:12px}
+  .tribar .del{background:#e11d48;color:#fff}
+  .tribar .del[disabled]{opacity:.35}
+  #triconfirm{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.78);z-index:8;text-align:center;padding-top:24vh}
+  #triconfirm .box{background:#fff;color:#1a1f36;border-radius:24px;padding:34px 40px;display:inline-block;max-width:760px}
+  #triconfirm .q{font-size:34px;font-weight:900;margin-bottom:10px}
+  #triconfirm .sub{font-size:22px;margin-bottom:26px}
+  #triconfirm .yes{background:#e11d48;color:#fff;margin-left:16px}
+  #tricode{display:none;background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 16px;font-size:19px;margin-bottom:12px;word-break:break-all}
   .rgrid{display:flex;flex-wrap:wrap;margin:0 -10px 6px}
   .rcol{width:calc(50% - 20px);margin:0 10px}
   .rlab{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7280;margin-bottom:6px}
@@ -960,6 +975,13 @@ function audioLabel(m){
 function audioPlayable(mime){
   try{ return !!(document.createElement("audio").canPlayType(mime||"audio/mpeg")); }catch(e){ return true; }
 }
+
+/* Tri manuel : photos retirees du diaporama sur cette tablette (liste persistante).
+   Le site est statique, il ne peut pas ecrire dans le depot : l'effacement definitif
+   partout se fait en envoyant la commande /retirer affichee au robot Telegram. */
+function excludedPhotos(){ try{ return JSON.parse(localStorage.getItem("excludedPhotos")||"[]"); }catch(e){ return []; } }
+function visiblePhotos(list){ var ex=excludedPhotos(), out=[];
+  for(var i=0;i<list.length;i++){ if(ex.indexOf(list[i].file)<0){ out.push(list[i]); } } return out; }
 function renderFamily(ix){
   FAM.locked=false; FAM.loaded=true; markUpdated();
   var t=todayISO(), ms=[], i, lim=new Date().getTime()-24*3600000;
@@ -1027,7 +1049,7 @@ function renderFamily(ix){
     }
   }
   renderBirthdays(ix.birthdays||[]);
-  FAM.photos=ix.photos||[];
+  FAM.photos=visiblePhotos(ix.photos||[]);
 }
 function renderBirthdays(bs){
   var sig=JSON.stringify(bs); if(sig===JSON.stringify(BDAYS)){ return; }
@@ -1117,7 +1139,7 @@ function refreshPage(){ var b=document.querySelector(".refbtn"); if(b){b.classNa
 function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
 /* Diaporama : defile seul toutes les 10 s ; fleches et balayage pour naviguer,
    bouton "Toutes les photos" pour une vue d'ensemble par pages de 8. */
-var PH={manualUntil:0, gpage:0, uiTimer:null, fadeTimer:null};
+var PH={manualUntil:0, gpage:0, uiTimer:null, fadeTimer:null, tri:false, marked:{}};
 function hideUI(){ var g=$("pgridbox");
   if(FAM.mode==="photos" && !(g&&g.innerHTML)){ $("photos").className="uihide"; } }
 function pokeUI(){ /* un toucher reaffiche les controles, puis ils s'effacent apres 4,5 s */
@@ -1172,14 +1194,42 @@ function showPhotoAt(k){
 function gridOrder(){ var o=[]; for(var i=FAM.photos.length-1;i>=0;i--){ o.push(i); } return o; } /* plus recentes d'abord */
 function showGrid(pg){
   manual(); var g=$("pgridbox"); if(!g){ return; }
-  clearGrid(); var o=gridOrder(), per=8, pages=Math.ceil(o.length/per); pg=Math.max(0,Math.min(pg,pages-1)); PH.gpage=pg;
-  var h='<div class="gtop"><button class="pbtn" onclick="closeGrid()">&#8592; Diaporama</button><span>Page '+(pg+1)+' / '+pages+'</span></div><div class="gwrap">';
-  for(var i=pg*per;i<o.length && i<(pg+1)*per;i++){ var p=FAM.photos[o[i]];
-    h+='<div class="gt" onclick="pickPhoto('+o[i]+')"><img id="gi'+o[i]+'" alt=""><span>'+esc(p.from)+'</span></div>'; }
-  h+='</div><div class="gnav">'+(pg>0?'<button class="pbtn" onclick="showGrid('+(pg-1)+')">&#8249; Pr&eacute;c&eacute;dentes</button>':'<span></span>')+
-     (pg<pages-1?'<button class="pbtn" onclick="showGrid('+(pg+1)+')">Suivantes &#8250;</button>':'<span></span>')+'</div>';
+  clearGrid(); var o=gridOrder(), per=8, pages=Math.max(1,Math.ceil(o.length/per)); pg=Math.max(0,Math.min(pg,pages-1)); PH.gpage=pg;
+  var nmark=0, mk; for(mk in PH.marked){ if(PH.marked[mk]){ nmark++; } }
+  var h='<div class="gtop"><button class="pbtn" onclick="closeGrid()">&#8592; Diaporama</button><span>Page '+(pg+1)+' / '+pages+'</span>'+
+    '<button class="pbtn tribtn'+(PH.tri?' on':'')+'" onclick="toggleTri()">'+(PH.tri?'&#10005; Quitter le tri':'&#9986;&#65039; Trier')+'</button></div>';
+  if(PH.tricode){ h+='<div id="tricode" style="display:block">Photos retir&eacute;es de cette tablette. Pour les effacer d&eacute;finitivement partout, envoyez ce message au robot Telegram en priv&eacute; :<br><b>'+esc(PH.tricode)+'</b></div>'; }
+  h+='<div class="gwrap">';
+  for(var i=pg*per;i<o.length && i<(pg+1)*per;i++){ var p=FAM.photos[o[i]], marked=!!PH.marked[p.file];
+    h+='<div class="gt'+(marked?' marked':'')+'" onclick="gridTap('+o[i]+')"><img id="gi'+o[i]+'" alt=""><div class="mark">&#10005;</div><span>'+esc(p.from)+'</span></div>'; }
+  h+='</div>';
+  if(PH.tri){
+    h+='<div class="tribar"><button class="pbtn" onclick="cancelTri()">Annuler</button><span>Touchez les photos &agrave; effacer ('+nmark+' marqu&eacute;e'+(nmark>1?'s':'')+')</span>'+
+       '<button class="pbtn del" '+(nmark?'':'disabled ')+'onclick="askDelete()">&#128465;&#65039; Effacer ('+nmark+')</button></div>';
+  }else{
+    h+='<div class="gnav">'+(pg>0?'<button class="pbtn" onclick="showGrid('+(pg-1)+')">&#8249; Pr&eacute;c&eacute;dentes</button>':'<span></span>')+
+       (pg<pages-1?'<button class="pbtn" onclick="showGrid('+(pg+1)+')">Suivantes &#8250;</button>':'<span></span>')+'</div>';
+  }
+  h+='<div id="triconfirm"><div class="box"><div class="q" id="triq"></div><div class="sub">Elles ne passeront plus dans le diaporama.</div>'+
+     '<button class="pbtn" onclick="hideDelete()">Non, les garder</button><button class="pbtn yes" onclick="confirmDelete()">Oui, effacer</button></div></div>';
   g.innerHTML=h; g.style.display="block";
   for(var j=pg*per;j<o.length && j<(pg+1)*per;j++){ (function(ix){ fetchMedia(FAM.photos[ix].file,"image/jpeg",function(u){ var el=$("gi"+ix); if(el){ el.src=u; } else { URL.revokeObjectURL(u); } }); })(o[j]); }
+}
+function gridTap(k){ if(!PH.tri){ pickPhoto(k); return; }
+  manual(); var f=FAM.photos[k].file; PH.marked[f]=!PH.marked[f]; if(!PH.marked[f]){ delete PH.marked[f]; } showGrid(PH.gpage); }
+function toggleTri(){ manual(); PH.tri=!PH.tri; PH.marked={}; showGrid(PH.gpage); }
+function cancelTri(){ manual(); PH.tri=false; PH.marked={}; showGrid(PH.gpage); }
+function askDelete(){ var n=0, mk; for(mk in PH.marked){ if(PH.marked[mk]){ n++; } } if(!n){ return; }
+  manual(); $("triq").innerHTML="Effacer "+n+" photo"+(n>1?"s":"")+" du diaporama ?"; $("triconfirm").style.display="block"; }
+function hideDelete(){ manual(); $("triconfirm").style.display="none"; }
+function confirmDelete(){
+  manual(); var ex=excludedPhotos(), files=[], mk;
+  for(mk in PH.marked){ if(PH.marked[mk]){ files.push(mk); if(ex.indexOf(mk)<0){ ex.push(mk); } } }
+  try{ localStorage.setItem("excludedPhotos",JSON.stringify(ex)); }catch(e){}
+  var names=[]; for(var i=0;i<files.length;i++){ names.push(files[i].replace("data/tg/","").replace(".bin","")); }
+  PH.tricode="/retirer "+names.join(" ");
+  FAM.photos=visiblePhotos(FAM.photos); PH.tri=false; PH.marked={};
+  showGrid(0);
 }
 function clearGrid(){ var g=$("pgridbox"); if(!g){ return; } var im=g.getElementsByTagName("img"); for(var i=0;i<im.length;i++){ if(im[i].src){ URL.revokeObjectURL(im[i].src); } } g.innerHTML=""; g.style.display="none"; }
 function closeGrid(){ manual(); clearGrid(); }

@@ -25,7 +25,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TG = os.path.join(ROOT, "data", "tg")
 STATE = os.path.join(ROOT, "data", "tg_state.json")
 PARIS = ZoneInfo("Europe/Paris")
-MAX_PHOTOS = 300
+MAX_PHOTOS = 600
 MAX_BYTES = 20 * 1024 * 1024  # limite de telechargement de l'API Bot
 
 
@@ -238,6 +238,20 @@ def main():
                 if private:
                     say(token, cid, "Supprimé du cadre.")
             continue
+        mr = re.match(r"^/retirer\w*(?:@\w+)?\s+(.+)$", text, re.I)
+        if mr:
+            # Tri depuis la tablette : retire ces photos du diaporama (pas des messages).
+            wanted = set(re.split(r"[\s,]+", mr.group(1).strip()))
+            before = len(index["photos"])
+            index["photos"] = [p for p in index["photos"]
+                               if p.get("file", "").replace("data/tg/", "").replace(".bin", "") not in wanted
+                               and str(p.get("id")) not in wanted]
+            removed = before - len(index["photos"])
+            if removed:
+                changed = True
+            if private:
+                say(token, cid, "%d photo(s) retiree(s) du diaporama." % removed)
+            continue
         if text.startswith("/"):
             continue
 
@@ -305,7 +319,7 @@ def main():
         index["messages"].append(item)
         changed = True
 
-    # Menage : messages de plus de 2 jours, photos au-dela des 300 dernieres.
+    # Menage : messages de plus de 2 jours, photos au-dela des 600 dernieres.
     today = dt.datetime.now(PARIS).date()
     keep_from = (today - dt.timedelta(days=2)).isoformat()
     before = len(index["messages"]) + len(index["photos"])
