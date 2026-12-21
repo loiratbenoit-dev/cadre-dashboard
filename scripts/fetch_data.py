@@ -5,6 +5,7 @@ independante : si l'une echoue, son ancien fichier est conserve.
 """
 import datetime as dt
 import email.utils
+import html as htmlmod
 import io
 import json
 import os
@@ -80,6 +81,84 @@ def meteo_famille():
     save("meteo_famille.json", {"places": out})
 
 
+
+def _clean_text(t):
+    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", t or ""))).strip()
+
+
+
+def resolve_google_news(link):
+    """Les liens Google Actualites ne redirigent pas cote serveur : on demande
+    a Google l'URL reelle de l'editeur (signature presente dans sa page)."""
+    if "news.google.com" not in link:
+        return link
+    try:
+        aid = link.split("/articles/")[1].split("?")[0]
+        page = get(link, timeout=20).decode("utf-8", "replace")
+        sig = re.search(r'data-n-a-sg="([^"]+)"', page).group(1)
+        ts = int(re.search(r'data-n-a-ts="([^"]+)"', page).group(1))
+        inner = json.dumps(["garturlreq", [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1,
+                                            None, None, None, None, None, 0, 1],
+                                           "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0], aid, ts, sig])
+        payload = urllib.parse.urlencode({"f.req": json.dumps([[["Fbv4je", inner, None, "generic"]]])}).encode()
+        req = urllib.request.Request("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=payload,
+                                     headers={"User-Agent": "Mozilla/5.0",
+                                              "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            resp = r.read().decode("utf-8", "replace")
+        m = re.search(r'garturlres\\",\\"(https?://[^"\\]+)', resp)
+        return m.group(1) if m else link
+    except Exception as e:
+        print("resolution Google Actualites KO", repr(e))
+        return link
+
+def article_text(link):
+    """Texte lisible de l'article, extrait par le robot : la tablette (Chrome 95)
+    affiche mal les sites de presse. Repli propre : resume seul si extraction pauvre."""
+    try:
+        req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = r.geturl()
+            raw = r.read(3000000)
+            charset = r.headers.get_content_charset() or "utf-8"
+        page = raw.decode(charset, "replace")
+    except Exception as e:
+        print("article illisible", repr(e))
+        return {}
+    out = {"publisher": urllib.parse.urlparse(final).netloc.replace("www.", "")}
+    m = re.search(r'<meta[^>]+(?:property|name)="(?:og:description|description)"[^>]+content="([^"]+)"', page, re.I) \
+        or re.search(r'<meta[^>]+content="([^"]+)"[^>]+(?:property|name)="(?:og:description|description)"', page, re.I)
+    if m:
+        out["summary"] = _clean_text(m.group(1))[:600]
+    paras = []
+    # 1) Corps d'article structure (JSON-LD), le plus propre quand il existe.
+    for block in re.findall(r'"articleBody"\s*:\s*"((?:[^"\\]|\\.)*)"', page):
+        try:
+            body = json.loads('"' + block + '"')
+        except Exception:
+            continue
+        paras = [_clean_text(x) for x in re.split(r"\n+", body) if len(_clean_text(x)) > 60]
+        if paras:
+            break
+    # 2) Sinon paragraphes <p> substantiels, hors navigation/pied de page.
+    if not paras:
+        page2 = re.sub(r"<(script|style|nav|footer|header|aside|form)[^>]*>.*?</\1>", " ", page, flags=re.I | re.S)
+        seen = set()
+        for chunk in re.findall(r"<p[^>]*>(.*?)</p>", page2, re.I | re.S):
+            t = _clean_text(chunk)
+            if len(t) > 80 and t not in seen and "cookie" not in t.lower():
+                seen.add(t)
+                paras.append(t)
+    total, kept = 0, []
+    for t in paras:
+        if total > 6000:
+            break
+        kept.append(t)
+        total += len(t)
+    if total >= 400:
+        out["text"] = kept
+    return out
+
 def news():
     # Actualites du XV de France (choix Benoit 12/12) : Google Actualites, sinon L'Equipe Rugby, sinon Rugbyrama.
     sources = ["https://news.google.com/rss/search?q=%22XV+de+France%22+rugby&hl=fr&gl=FR&ceid=FR:fr",
@@ -106,9 +185,13 @@ def news():
                         ts = d.timestamp()
                     except Exception:
                         pass
-                items.append({"title": title, "when": when, "link": link, "ts": ts})
+                items.append({"title": title, "when": when, "link": link, "ts": ts,
+                              "publisher": (it.findtext("source") or "").strip()})
             items.sort(key=lambda x: -x["ts"])
-            items = [{"title": x["title"], "when": x["when"], "link": x["link"]} for x in items[:4]]
+            items = [{"title": x["title"], "when": x["when"], "link": x["link"], "publisher": x.get("publisher", "")} for x in items[:4]]
+            for x in items[:2]:  # seuls les 2 titres affiches sont cliquables
+                x["link"] = resolve_google_news(x["link"])
+                x.update(article_text(x["link"]))
             assert items, "aucun titre"
             src = "Google Actualités" if "google" in url else ("L'Équipe" if "lequipe" in url else "Rugbyrama")
             save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
