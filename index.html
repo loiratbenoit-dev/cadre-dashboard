@@ -125,7 +125,7 @@
   #reader .rmeta{font-size:22px;color:#6b7280;margin-bottom:22px}
   #reader p{font-size:28px;line-height:1.55;margin:0 0 20px}
   #reader .rsum{font-size:30px;font-weight:700;line-height:1.45}
-  #reader .rlink{display:inline-block;margin-top:10px;font-size:22px;color:#1d4ed8}
+  #reader .rlink{display:inline-block;margin:0 0 24px;padding:16px 30px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:26px;font-weight:800;text-decoration:none}
   .foot{text-align:center;color:#6b7280;font-size:14px;margin:16px 0 4px}
   /* Nuit (22h-7h) */
   body.night{background:#0e1424;color:#e6e9f2}
@@ -875,13 +875,13 @@ function openArticle(i){
   FAM.lastTouch=new Date().getTime();
   var h='<div class="rbar"><button class="rback" onclick="closeArticle()">&#8592; Retour</button></div><div class="rbody">'+
     '<h1>'+esc(a.title)+'</h1><div class="rmeta">'+esc(a.publisher||"")+(a.when?' &middot; '+esc(a.when):'')+'</div>';
+  if(a.link){ h+='<a class="rlink" href="'+esc(a.link)+'" target="_blank" rel="noopener">Lire sur le site d\'origine &#8599;</a>'; }
   if(a.summary){ h+='<p class="rsum">'+esc(a.summary)+'</p>'; }
   if(a.text && a.text.length){
     for(var k=0;k<a.text.length;k++){ if(!a.summary || a.text[k].indexOf(a.summary.substring(0,60))<0){ h+='<p>'+esc(a.text[k])+'</p>'; } }
   }else if(!a.summary){
     h+='<p>Le texte de cet article n\'a pas pu &ecirc;tre r&eacute;cup&eacute;r&eacute; pour le mode lecture.</p>';
   }
-  if(a.link){ h+='<a class="rlink" href="'+esc(a.link)+'" target="_blank" rel="noopener">Lire sur le site d\'origine &#8599;</a>'; }
   h+='</div>';
   var r=$("reader"); r.innerHTML=h; r.style.display="block"; r.scrollTop=0;
 }
