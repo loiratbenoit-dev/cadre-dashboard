@@ -834,8 +834,9 @@ function loadNews(){
     var it=j.items||[], h="", i;
     for(i=0;i<it.length && i<2;i++){
       var inner='<div class="ic">'+"&#127945;"+'</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
-      var safe=/^https?:\/\//.test(it[i].link||"");
-      h+=safe?'<a class="row" href="'+esc(it[i].link)+'" target="_blank" rel="noopener">'+inner+'<div class="go">›</div></a>':'<div class="row">'+inner+'</div>';
+      /* Mode degrade (decision Benoit 21/12) : titres en texte simple, aucun lien
+         externe cliquable, pour ne pas sortir du dashboard sur la tablette. */
+      h+='<div class="row">'+inner+'</div>';
     }
     if(j.source){ $("newsSrc").innerHTML="&middot; "+esc(j.source); }
     $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>'; markUpdated();
