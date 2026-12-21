@@ -53,8 +53,8 @@ def meteo():
 
 
 # Meteo chez les enfants : (qui, commune, departement pour lever l'ambiguite)
-FAMILLE = [("Benoit et Sophie", "Azay-le-Rideau", "Indre-et-Loire"),
-           ("Natacha et Richard", "Saint-Calais", "Sarthe"),
+FAMILLE = [("Natacha et Richard", "Saint-Calais", "Sarthe"),
+           ("Sophie et Benoit", "Azay-le-Rideau", "Indre-et-Loire"),
            ("Mickael", "Bouffry", "Loir-et-Cher")]
 
 

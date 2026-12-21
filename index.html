@@ -770,7 +770,11 @@ function renderAprem(j){
 function loadFamWx(){
   var x=new XMLHttpRequest(); x.open("GET",bust("data/meteo_famille.json"),true);
   x.onload=function(){ if(x.status!==200){ return; } try{ var j=JSON.parse(x.responseText), h='<div class="fwt">Chez les enfants</div>';
+    /* Ordre voulu : Natacha et Richard, Sophie et Benoit, Mickael */
+    var ordre={"Natacha et Richard":0,"Sophie et Benoit":1,"Benoit et Sophie":1,"Mickael":2};
+    j.places.sort(function(a,b){ var ra=(a.who in ordre?ordre[a.who]:9), rb=(b.who in ordre?ordre[b.who]:9); return ra-rb; });
     for(var i=0;i<j.places.length;i++){ var p=j.places[i], w=wmo(p.code);
+      if(p.who==="Benoit et Sophie"){ p.who="Sophie et Benoit"; }
       h+='<div class="fwr"><span class="fwi">'+w[1]+'</span><b>'+esc(p.who)+'</b>&nbsp;&middot; '+esc(p.town)+'<span class="fwv">'+Math.round(p.temp)+'&deg; <small>('+Math.round(p.min)+'&deg;/'+Math.round(p.max)+'&deg;)</small></span></div>'; }
     $("famwx").innerHTML=h; markUpdated(); }catch(e){} };
   x.send();
