@@ -314,7 +314,7 @@ def news():
             cands += got
         except Exception as e:
             print("flux KO", name, repr(e))
-    keys = ("xv de france", "bleus", "galthié", "dupont", "équipe de france")
+    keys = ("xv de france", "bleus", "galthié", "dupont")
     picked = [x for x in cands if any(k in (x["title"] + " " + x["desc"]).lower() for k in keys)]
     picked.sort(key=lambda x: -x["ts"])
     seen, items = set(), []
