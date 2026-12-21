@@ -112,41 +112,64 @@ def resolve_google_news(link):
         print("resolution Google Actualites KO", repr(e))
         return link
 
-def article_text(link):
-    """Texte lisible de l'article, extrait par le robot : la tablette (Chrome 95)
-    affiche mal les sites de presse. Repli propre : resume seul si extraction pauvre."""
-    try:
-        req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            final = r.geturl()
-            raw = r.read(3000000)
-            charset = r.headers.get_content_charset() or "utf-8"
-        page = raw.decode(charset, "replace")
-    except Exception as e:
-        print("article illisible", repr(e))
-        return {}
-    out = {"publisher": urllib.parse.urlparse(final).netloc.replace("www.", "")}
-    m = re.search(r'<meta[^>]+(?:property|name)="(?:og:description|description)"[^>]+content="([^"]+)"', page, re.I) \
-        or re.search(r'<meta[^>]+content="([^"]+)"[^>]+(?:property|name)="(?:og:description|description)"', page, re.I)
-    if m:
-        out["summary"] = _clean_text(m.group(1))[:600]
+
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+    "Accept-Encoding": "gzip, deflate",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "none",
+}
+
+def _fetch(url, headers=None, timeout=20):
+    import gzip as gz
+    req = urllib.request.Request(url, headers=headers or BROWSER_HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read(4000000)
+        if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+            raw = gz.decompress(raw)
+        charset = r.headers.get_content_charset() or "utf-8"
+        return r.geturl(), raw.decode(charset, "replace")
+
+def _parse_article(page):
+    out = {}
+    for pat in (r'<meta[^>]+(?:property|name)="(?:og:description|twitter:description|description)"[^>]+content="([^"]+)"',
+                r'<meta[^>]+content="([^"]+)"[^>]+(?:property|name)="(?:og:description|twitter:description|description)"',
+                r'"description"\s*:\s*"((?:[^"\\]|\\.){60,600})"'):
+        m = re.search(pat, page, re.I)
+        if m:
+            try:
+                txt = json.loads('"' + m.group(1) + '"') if "\\" in m.group(1) else m.group(1)
+            except Exception:
+                txt = m.group(1)
+            txt = _clean_text(txt)
+            if len(txt) > 40:
+                out["summary"] = txt[:700]
+                break
     paras = []
-    # 1) Corps d'article structure (JSON-LD), le plus propre quand il existe.
     for block in re.findall(r'"articleBody"\s*:\s*"((?:[^"\\]|\\.)*)"', page):
         try:
             body = json.loads('"' + block + '"')
         except Exception:
             continue
-        paras = [_clean_text(x) for x in re.split(r"\n+", body) if len(_clean_text(x)) > 60]
+        chunks = re.split(r"\n+", body) if "\n" in body else re.split(r"(?<=[.!?])\s+", _clean_text(body))
+        paras, buf = [], ""
+        for c in chunks:
+            buf = (buf + " " + _clean_text(c)).strip()
+            if len(buf) > 220:
+                paras.append(buf); buf = ""
+        if len(buf) > 60:
+            paras.append(buf)
         if paras:
             break
-    # 2) Sinon paragraphes <p> substantiels, hors navigation/pied de page.
     if not paras:
-        page2 = re.sub(r"<(script|style|nav|footer|header|aside|form)[^>]*>.*?</\1>", " ", page, flags=re.I | re.S)
+        page2 = re.sub(r"<(script|style|nav|footer|header|aside|form|noscript)[^>]*>.*?</\1>", " ", page, flags=re.I | re.S)
         seen = set()
-        for chunk in re.findall(r"<p[^>]*>(.*?)</p>", page2, re.I | re.S):
+        for chunk in re.findall(r"<(?:p|h2)[^>]*>(.*?)</(?:p|h2)>", page2, re.I | re.S):
             t = _clean_text(chunk)
-            if len(t) > 80 and t not in seen and "cookie" not in t.lower():
+            low = t.lower()
+            if len(t) > 70 and t not in seen and not any(k in low for k in ("cookie", "abonnez", "newsletter", "publicité", "tous droits")):
                 seen.add(t)
                 paras.append(t)
     total, kept = 0, []
@@ -155,9 +178,98 @@ def article_text(link):
             break
         kept.append(t)
         total += len(t)
-    if total >= 400:
+    if total >= 180:
         out["text"] = kept
     return out
+
+def _jina_text(link):
+    """Lecteur tiers gratuit sans cle : rend l'article en markdown propre."""
+    try:
+        _, md = _fetch("https://r.jina.ai/" + link, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/plain"}, timeout=30)
+    except Exception as e:
+        print("jina KO", repr(e))
+        return {}
+    paras = []
+    for line in md.splitlines():
+        t = line.strip()
+        if not t or t.startswith(("#", "Title:", "URL Source:", "Markdown Content:", "Published Time:", "Warning:")):
+            continue
+        t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", t)
+        t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)
+        t = _clean_text(t.lstrip(">* -"))
+        if len(t) > 70 and not any(k in t.lower() for k in ("cookie", "permission to access", "access denied", "403 forbidden", "enable javascript")):
+            paras.append(t)
+    if sum(len(p) for p in paras) >= 250:
+        return {"text": paras[:30], "summary": paras[0][:700]}
+    if paras:
+        return {"summary": paras[0][:700]}
+    return {}
+
+_RSS_CACHE = []
+def _rss_summary(title):
+    """Repli : retrouver l'article (ou un sujet identique) dans les flux rugby,
+    dont la description contient le chapo, quand l'editeur bloque le robot."""
+    global _RSS_CACHE
+    if not _RSS_CACHE:
+        for url in ("https://dwh.lequipe.fr/api/edito/rss?path=/Rugby/",
+                    "https://www.rugbyrama.fr/rss.xml",
+                    "https://rmcsport.bfmtv.com/rss/rugby/",
+                    "https://www.franceinfo.fr/sports.rss"):
+            try:
+                root = ET.fromstring(_fetch(url, timeout=15)[1].encode("utf-8", "replace"))
+                for it in root.iter("item"):
+                    desc = ""
+                    for tag in ("description", "{http://purl.org/rss/1.0/modules/content/}encoded"):
+                        if it.findtext(tag):
+                            desc = _clean_text(it.findtext(tag))
+                            break
+                    _RSS_CACHE.append(((it.findtext("title") or ""), desc))
+            except Exception as e:
+                print("rss repli KO", url, repr(e))
+    words = set(re.findall(r"[a-zà-ÿ]{4,}", title.lower()))
+    best, score = "", 0
+    for t, desc in _RSS_CACHE:
+        s = len(words & set(re.findall(r"[a-zà-ÿ]{4,}", t.lower())))
+        if s > score and len(desc) > 80:
+            best, score = desc, s
+    if score >= 3:
+        paras = [p for p in re.split(r"(?<=[.!?])\s+", best) if len(p) > 40]
+        return {"summary": best[:700], "text": paras} if len(best) >= 250 else {"summary": best[:700]}
+    return {}
+
+def article_text(link, title=""):
+    """Texte lisible de l'article, extrait par le robot : la tablette (Chrome 95)
+    affiche mal les sites de presse. Plusieurs voies, dans l'ordre : page directe
+    (en-tetes navigateur), variantes AMP, lecteur tiers, chapo des flux RSS."""
+    host = urllib.parse.urlparse(link).netloc
+    amp_host = host.replace(".", "-") + ".cdn.ampproject.org"
+    candidates = [link,
+                  link + ("&" if "?" in link else "?") + "output=1",
+                  "https://%s/c/s/%s" % (amp_host, link.split("://", 1)[1])]
+    for url in candidates:
+        try:
+            final, page = _fetch(url)
+            out = _parse_article(page)
+            print("article", url[:70], "->", sorted(out), len(page))
+            if out.get("text"):
+                return out
+            if out.get("summary"):
+                fallback = out
+            else:
+                fallback = {}
+        except Exception as e:
+            print("article illisible", url[:70], repr(e))
+            fallback = {}
+    out = _jina_text(link)
+    if out.get("text"):
+        return out
+    if out.get("summary") and not fallback.get("summary"):
+        fallback = out
+    if not fallback.get("text") and title:
+        rss = _rss_summary(title)
+        if rss.get("text") or (rss.get("summary") and not fallback.get("summary")):
+            return rss
+    return fallback
 
 def news():
     # Actualites du XV de France (choix Benoit 12/12) : Google Actualites, sinon L'Equipe Rugby, sinon Rugbyrama.
@@ -191,7 +303,7 @@ def news():
             items = [{"title": x["title"], "when": x["when"], "link": x["link"], "publisher": x.get("publisher", "")} for x in items[:4]]
             for x in items[:2]:  # seuls les 2 titres affiches sont cliquables
                 x["link"] = resolve_google_news(x["link"])
-                x.update(article_text(x["link"]))
+                x.update(article_text(x["link"], x["title"]))
             assert items, "aucun titre"
             src = "Google Actualités" if "google" in url else ("L'Équipe" if "lequipe" in url else "Rugbyrama")
             save("news.json", {"updated": dt.datetime.utcnow().isoformat() + "Z",
