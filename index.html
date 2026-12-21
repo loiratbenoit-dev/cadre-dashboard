@@ -373,19 +373,20 @@
   .mitem .body{font-size:clamp(30px,4.25vh,38px)}
   #msg.many .mitem .body{font-size:clamp(27px,3.75vh,34px)}
   /* Meteo : tient dans la carte, previsions poussees en bas si place libre */
-  .wx-temp{font-size:clamp(52px,7.75vh,68px)}
-  .wx-ico{font-size:clamp(52px,7.75vh,68px)}
-  .wx-desc{font-size:clamp(16px,2.4vh,21px)}
-  .wxphrase{font-size:clamp(14px,2vh,19px);margin:3px 0 1px;line-height:1.2}
-  .wx-meta{margin-top:4px}
-  .wx-meta div{font-size:clamp(14px,2vh,19px);margin-right:22px;line-height:1.2}
+  .wx-temp{font-size:clamp(48px,6.6vh,60px)}
+  .wx-ico{font-size:clamp(48px,6.6vh,60px)}
+  .wx-desc{font-size:clamp(15px,2.2vh,20px);margin-top:2px}
+  .wxphrase{font-size:clamp(13px,1.9vh,18px);margin:2px 0 0;line-height:1.15}
+  .wx-meta{margin-top:3px}
+  .wx-meta div{font-size:clamp(13px,1.9vh,18px);margin-right:22px;line-height:1.12}
   .wx-meta div span{font-size:clamp(12px,1.8vh,15px)}
-  .aprem{margin-top:5px;padding:clamp(4px,.8vh,8px) 12px;font-size:clamp(13px,1.9vh,17px);line-height:1.25}
-  .famwx{margin-top:5px;padding-top:4px}
-  .fwt{font-size:clamp(11px,1.7vh,14px);margin-bottom:2px}
-  .fwr{font-size:clamp(13px,1.9vh,17px);padding:1px 0;line-height:1.25}
-  .fcs{margin-top:auto;padding-top:5px}
-  .fcs .r{padding:1px 0;font-size:clamp(13px,1.9vh,17px);line-height:1.25}
+  .aprem{margin-top:4px;padding:clamp(3px,.6vh,6px) 12px;font-size:clamp(12px,1.8vh,16px);line-height:1.2}
+  .famwx{margin-top:4px;padding-top:3px}
+  .fwt{font-size:clamp(11px,1.6vh,13px);margin-bottom:1px}
+  .fwr{font-size:clamp(12px,1.75vh,16px);padding:0;line-height:1.2}
+  .fcs{margin-top:auto;padding-top:4px}
+  .fcs .r{padding:0;font-size:clamp(12px,1.75vh,16px);line-height:1.2}
+  .fcs .r .i{font-size:18px}
   .fcs .r .p{font-size:clamp(12px,1.8vh,15px)}
   /* Fetes / lune */
   #avent{margin-bottom:6px}
@@ -420,7 +421,8 @@
   .keyform button{font-size:20px;padding:9px 18px}
   /* Securite : si un contenu imprevu depasse, ce sont les blocs du milieu qui
      se reduisent, jamais les previsions ni les actualites (toujours visibles) */
-  .cwx .aprem,.cwx .famwx{flex-shrink:1;min-height:0;overflow:hidden}
+  .cwx{padding-top:8px;padding-bottom:8px}
+  .cwx .aprem,.cwx .famwx{flex-shrink:0}
   .cwx .fcs{flex-shrink:0}
   .crugby .rgrid{flex-shrink:1;min-height:0;overflow:hidden}
   .crugby .rsub,.crugby #news{flex-shrink:0}
