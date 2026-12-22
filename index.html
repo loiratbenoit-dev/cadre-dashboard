@@ -1012,11 +1012,12 @@ function excludedPhotos(){ try{ return JSON.parse(localStorage.getItem("excluded
 function visiblePhotos(list){ var ex=excludedPhotos(), out=[];
   for(var i=0;i<list.length;i++){ if(ex.indexOf(list[i].file)<0){ out.push(list[i]); } } return out; }
 function renderFamily(ix){
-  FAM.locked=false; FAM.loaded=true; markUpdated();
-  var t=todayISO(), ms=[], i, lim=new Date().getTime()-24*3600000;
-  /* 24 h glissantes : un message de 23h reste visible le lendemain, marque "Hier" */
+  FAM.locked=false; FAM.loaded=true; FAM.lastIndex=ix; markUpdated();
+  var t=todayISO(), ms=[], i;
+  /* Reset a minuit, heure locale de la tablette : seuls les messages du jour
+     calendaire en cours sont affiches, meme s'ils sont arrives en fin de soiree. */
   for(i=0;i<(ix.messages||[]).length;i++){ var mm=ix.messages[i], ts=msgTime(mm);
-    if(ts>=lim){ var cm={}; for(var k0 in mm){ cm[k0]=mm[k0]; } cm.ts=ts; if(mm.date!==t){ cm.time="Hier "+mm.time; } ms.push(cm); } }
+    if(mm.date===t){ var cm={}; for(var k0 in mm){ cm[k0]=mm[k0]; } cm.ts=ts; ms.push(cm); } }
   FAM.recent=ms; FAM.pronos=ix.pronos||{}; renderRugby();
   checkNew(ms);
   ms.reverse();
@@ -1079,6 +1080,15 @@ function renderFamily(ix){
   }
   renderBirthdays(ix.birthdays||[]);
   FAM.photos=visiblePhotos(ix.photos||[]);
+}
+/* A minuit pile, on reaffiche d'abord les donnees deja chargees : les messages
+   de la veille disparaissent meme sans connexion. Puis on resynchronise. */
+function scheduleMidnightReset(){
+  var now=new Date(), next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
+  setTimeout(function(){
+    if(FAM.lastIndex){ renderFamily(FAM.lastIndex); }
+    loadFamily(); scheduleMidnightReset();
+  },Math.max(1000,next.getTime()-now.getTime()));
 }
 function renderBirthdays(bs){
   var sig=JSON.stringify(bs); if(sig===JSON.stringify(BDAYS)){ return; }
@@ -1438,7 +1448,7 @@ loadWeather(); setInterval(loadWeather,15*60*1000);
 loadFamWx(); setInterval(loadFamWx,30*60*1000);
 loadNews(); setInterval(loadNews,30*60*1000);
 loadRugby(); setInterval(loadRugby,30*60*1000); setInterval(renderRugby,60000);
-loadFamily(); setInterval(loadFamily,3*60*1000);
+loadFamily(); setInterval(loadFamily,3*60*1000); scheduleMidnightReset();
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
 setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()===0){location.reload();}},60000);
 
