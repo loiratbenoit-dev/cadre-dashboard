@@ -1,7 +1,7 @@
 {
  "latitude": 47.884396,
  "longitude": 0.79814667,
- "generationtime_ms": 0.9216070175170898,
+ "generationtime_ms": 1.8013715744018555,
  "utc_offset_seconds": 3600,
  "timezone": "Europe/Paris",
  "timezone_abbreviation": "GMT+1",
@@ -15,12 +15,12 @@
   "weather_code": "wmo code"
  },
  "current": {
-  "time": "2026-12-23T09:45",
+  "time": "2026-12-23T10:30",
   "interval": 900,
-  "temperature_2m": 5.5,
+  "temperature_2m": 6.0,
   "precipitation": 0.0,
-  "wind_speed_10m": 9.7,
-  "weather_code": 3
+  "wind_speed_10m": 10.7,
+  "weather_code": 61
  },
  "hourly_units": {
   "time": "iso8601",
@@ -139,9 +139,9 @@
    0,
    0,
    0,
+   0,
+   0,
    3,
-   3,
-   3,
    0,
    0,
    0,
@@ -215,16 +215,16 @@
    0,
    0,
    0,
-   1,
+   0,
+   0,
+   0,
+   0,
    2,
-   3,
    5,
-   7,
-   10,
-   14,
-   18,
-   24,
-   28
+   11,
+   20,
+   30,
+   39
   ],
   "precipitation": [
    0.0,
@@ -239,8 +239,8 @@
    0.0,
    0.0,
    0.0,
-   0.3,
    0.1,
+   0.0,
    0.0,
    0.0,
    0.0,
@@ -558,7 +558,7 @@
    6.9
   ],
   "precipitation_sum": [
-   0.4,
+   0.1,
    0.0,
    0.0,
    0.6
@@ -567,7 +567,7 @@
    3,
    0,
    0,
-   28
+   39
   ],
   "sunrise": [
    "2026-12-23T08:44",
