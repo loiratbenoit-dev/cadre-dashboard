@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T07:49",
+ "updated": "2026-12-23T08:57",
  "next": [
   {
    "key": "2027-02-06",
@@ -30,17 +30,6 @@
   }
  ],
  "results": [
-  {
-   "key": "2026-11-29",
-   "kickoff": "2026-11-29T17:40",
-   "home": "France",
-   "away": "Afrique du Sud",
-   "venue": "Allianz Stadium",
-   "comp": "Nations Championship",
-   "done": true,
-   "hs": 40,
-   "as": 34
-  },
   {
    "key": "2026-03-14",
    "kickoff": "2026-03-14T21:10",
@@ -73,6 +62,17 @@
    "done": true,
    "hs": 33,
    "as": 8
+  },
+  {
+   "key": "2026-02-15",
+   "kickoff": "2026-02-15T16:10",
+   "home": "Pays de Galles",
+   "away": "France",
+   "venue": "Principality Stadium",
+   "comp": "Tournoi des 6 Nations",
+   "done": true,
+   "hs": 12,
+   "as": 54
   }
  ],
  "all": [
@@ -251,17 +251,6 @@
    "done": true,
    "hs": 48,
    "as": 46
-  },
-  {
-   "key": "2026-11-29",
-   "kickoff": "2026-11-29T17:40",
-   "home": "France",
-   "away": "Afrique du Sud",
-   "venue": "Allianz Stadium",
-   "comp": "Nations Championship",
-   "done": true,
-   "hs": 40,
-   "as": 34
   },
   {
    "key": "2027-02-06",
