@@ -549,6 +549,13 @@
   .crugby #news .row .tx{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
   .crugby #news .row .tx small{display:block;margin-left:0;margin-top:2px}
   .rsub .scrollhint{text-transform:none;letter-spacing:0;font-weight:600;opacity:.75}
+
+  /* Messages du jour : ascenseur visible et defilement au doigt quand il y en a plusieurs */
+  #msg{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:8px}
+  #msg::-webkit-scrollbar,#news::-webkit-scrollbar{width:14px}
+  #msg::-webkit-scrollbar-track,#news::-webkit-scrollbar-track{background:rgba(99,102,241,.12);border-radius:999px}
+  #msg::-webkit-scrollbar-thumb,#news::-webkit-scrollbar-thumb{background:#6366f1;border-radius:999px;border:3px solid rgba(255,255,255,.65)}
+  body.night #msg::-webkit-scrollbar-thumb,body.night #news::-webkit-scrollbar-thumb{background:#a5b4fc}
 </style>
 </head>
 <body>
@@ -573,7 +580,7 @@
   <div class="grid">
 
     <section class="card cmsg">
-      <h2>&#128172; Messages du jour &mdash; la famille</h2>
+      <h2>&#128172; Messages du jour &mdash; la famille <span class="scrollhint">&middot; glissez pour voir la suite</span></h2>
       <div id="msg"><div class="msg empty"><div class="body">Pas encore de message aujourd'hui</div></div></div>
     </section>
 
@@ -1192,7 +1199,14 @@ function checkNew(ms){
 
 /* Photo du message du jour en plein ecran, avec fleches si album. */
 var MSGPHOTOS={}, MP={pics:[],index:0,from:"",time:"",text:"",url:null,own:false,token:0};
+var MSG_SWIPE={y:null,movedAt:0,armed:false};
+function armMsgSwipe(){
+  var mb=$("msg"); if(!mb||MSG_SWIPE.armed){ return; } MSG_SWIPE.armed=true;
+  mb.addEventListener("touchstart",function(e){ MSG_SWIPE.y=e.touches[0].clientY; },false);
+  mb.addEventListener("touchmove",function(e){ if(MSG_SWIPE.y!==null && Math.abs(e.touches[0].clientY-MSG_SWIPE.y)>12){ MSG_SWIPE.movedAt=new Date().getTime(); } },false);
+}
 function openMsgPhoto(id){
+  if(new Date().getTime()-MSG_SWIPE.movedAt<450){ return; }
   var e=MSGPHOTOS[String(id)]; if(!e){ return; }
   MP.pics=e.pics; MP.index=e.index; MP.from=e.from; MP.time=e.time; MP.text=e.text;
   FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime();
@@ -1552,7 +1566,7 @@ loadWeather(); setInterval(loadWeather,15*60*1000);
 loadFamWx(); setInterval(loadFamWx,30*60*1000);
 armNewsSwipe(); loadNews(); setInterval(loadNews,30*60*1000);
 loadRugby(); setInterval(loadRugby,30*60*1000); setInterval(renderRugby,60000);
-loadFamily(); setInterval(loadFamily,3*60*1000); scheduleMidnightReset();
+armMsgSwipe(); loadFamily(); setInterval(loadFamily,3*60*1000); scheduleMidnightReset();
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
 setInterval(function(){var d=new Date(); if(d.getHours()===4&&d.getMinutes()===0){location.reload();}},60000);
 
