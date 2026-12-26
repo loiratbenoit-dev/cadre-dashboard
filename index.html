@@ -1279,7 +1279,7 @@ function closeVid(){ var box=$("vid"), v=box.getElementsByTagName("video"); whil
 var photoTimer=null;
 function refreshPage(){ var b=document.querySelector(".refbtn"); if(b){b.className="navbtn refbtn spinning";} location.reload(true); }
 function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
-/* Diaporama : defile seul toutes les 10 s ; fleches et balayage pour naviguer,
+/* Diaporama : defile seul toutes les 3 s ; fleches et balayage pour naviguer,
    bouton "Toutes les photos" pour une vue d'ensemble par pages de 8. */
 var PH={manualUntil:0, gpage:0, uiTimer:null, fadeTimer:null, tri:false, marked:{}};
 function hideUI(){ var g=$("pgridbox");
@@ -1309,7 +1309,7 @@ function showPhotos(){
     '<button class="parr pl ui" onclick="stepPhoto(-1)">&#8249;</button><button class="parr pr ui" onclick="stepPhoto(1)">&#8250;</button>'+
     '<div id="pgridbox"></div>';
   pokeUI();
-  nextPhoto(); if(photoTimer){clearInterval(photoTimer);} photoTimer=setInterval(function(){ if(new Date().getTime()>PH.manualUntil && !$("pgridbox").innerHTML){ nextPhoto(); } },10000);
+  nextPhoto(); if(photoTimer){clearInterval(photoTimer);} photoTimer=setInterval(function(){ if(new Date().getTime()>PH.manualUntil && !$("pgridbox").innerHTML){ nextPhoto(); } },3000);
 }
 function manual(){ PH.manualUntil=new Date().getTime()+60000; FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime(); pokeUI(); }
 function stepPhoto(d){ manual(); var n=FAM.photos.length; if(!n){ return; } showPhotoAt((FAM.idx+d+n)%n); }
@@ -1395,11 +1395,11 @@ function showDash(byTouch){
   if(PH.uiTimer){ clearTimeout(PH.uiTimer); PH.uiTimer=null; }
   if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
 }
-/* Alternance auto : 2 min dashboard, 7 min photos (le jour, s'il y a des photos et personne ne touche) */
+/* Alternance auto : 1 min dashboard, 10 min photos (le jour, s'il y a des photos et personne ne touche) */
 setInterval(function(){
   var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7);
-  if(FAM.mode==="photos"){ if((now-FAM.modeSince>7*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
-  if(!night && FAM.photos.length && now-Math.max(FAM.modeSince,FAM.lastTouch)>2*60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
+  if(FAM.mode==="photos"){ if((now-FAM.modeSince>10*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
+  if(!night && FAM.photos.length && now-Math.max(FAM.modeSince,FAM.lastTouch)>1*60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
 },5000);
 document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
 /* Fond qui suit le ciel : aurore, journee, coucher, soiree. */
