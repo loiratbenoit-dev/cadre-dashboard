@@ -572,7 +572,7 @@
       <div class="btns"><button class="navbtn" onclick="goPhotos()">&#128444;&#65039; Voir les photos</button> <button class="navbtn refbtn" onclick="refreshPage()" title="Rafra&icirc;chir">&#128260;</button></div>
       <div class="saint" id="saint">Saint du jour : &mdash;</div>
       <div class="dicton" id="dicton"></div>
-      <div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">Hors-ligne</span></div>
+      <div id="fresh"><span id="updated">Mise &agrave; jour en cours&hellip;</span><span id="netbadge">Hors-ligne</span><span id="switchin"></span></div>
     </div>
   </header>
   </div></div>
@@ -1420,11 +1420,17 @@ function showDash(byTouch){
   if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
 }
 /* Alternance auto : 1 min dashboard, 10 min photos (le jour, s'il y a des photos et personne ne touche) */
+function mmss(ms){ var sec=Math.max(0,Math.ceil(ms/1000)); return Math.floor(sec/60)+":"+pad(sec%60); }
 setInterval(function(){
-  var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7);
-  if(FAM.mode==="photos"){ if((now-FAM.modeSince>10*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
+  var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7), sw=$("switchin");
+  if(FAM.mode==="photos"){
+    var leftP=10*60000-(now-FAM.modeSince);
+    if($("pclk")){ var d=new Date(); $("pclk").innerHTML=pad(d.getHours())+":"+pad(d.getMinutes())+(night?"":' <span style="font-size:22px">retour dans '+mmss(leftP)+'</span>'); }
+    if((now-FAM.modeSince>10*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return;
+  }
+  if(sw){ sw.innerHTML=night||!FAM.photos.length?"":" &middot; photos dans "+mmss(60000-(now-Math.max(FAM.modeSince,FAM.lastTouch))); }
   if(!night && FAM.photos.length && now-Math.max(FAM.modeSince,FAM.lastTouch)>1*60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
-},5000);
+},1000);
 document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
 /* Fond qui suit le ciel : aurore, journee, coucher, soiree. */
 var SUN=null;
