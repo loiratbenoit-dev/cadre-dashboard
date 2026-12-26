@@ -1295,7 +1295,7 @@ function refreshPage(){ var b=document.querySelector(".refbtn"); if(b){b.classNa
 function goPhotos(){ FAM.lastTouch=0; showPhotos(); }
 /* Diaporama : defile seul toutes les 3 s ; fleches et balayage pour naviguer,
    bouton "Toutes les photos" pour une vue d'ensemble par pages de 8. */
-var PH={manualUntil:0, gpage:0, uiTimer:null, fadeTimer:null, tri:false, marked:{}};
+var PH={manualUntil:0, gpage:0, uiTimer:null, fadeTimer:null, tri:false, marked:{}, bag:[], bagSig:""};
 function hideUI(){ var g=$("pgridbox");
   if(FAM.mode==="photos" && !(g&&g.innerHTML)){ $("photos").className="uihide"; } }
 function pokeUI(){ /* un toucher reaffiche les controles, puis ils s'effacent apres 4,5 s */
@@ -1327,14 +1327,24 @@ function showPhotos(){
 }
 function manual(){ PH.manualUntil=new Date().getTime()+60000; FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime(); pokeUI(); }
 function stepPhoto(d){ manual(); var n=FAM.photos.length; if(!n){ return; } showPhotoAt((FAM.idx+d+n)%n); }
+function refillBag(){
+  /* Melange complet : chaque photo passe une fois avant qu'une autre revienne. */
+  var n=FAM.photos.length, i, j, t;
+  PH.bag=[];
+  for(i=0;i<n;i++){ if(i!==FAM.idx){ PH.bag.push(i); } }
+  for(i=PH.bag.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=PH.bag[i]; PH.bag[i]=PH.bag[j]; PH.bag[j]=t; }
+  PH.bagSig=n+"|"+(n?FAM.photos[n-1].file:"");
+}
 function nextPhoto(){
   if(FAM.mode!=="photos"||!FAM.photos.length){ return; }
-  var n=FAM.photos.length, k=Math.floor(Math.random()*n);
-  if(n>1 && k===FAM.idx){ k=(k+1+Math.floor(Math.random()*(n-1)))%n; }
-  showPhotoAt(k); /* ordre aleatoire, jamais deux fois la meme de suite */
+  var n=FAM.photos.length, sig=n+"|"+FAM.photos[n-1].file;
+  if(sig!==PH.bagSig || !PH.bag.length){ refillBag(); }
+  if(!PH.bag.length){ showPhotoAt(FAM.idx); return; }
+  showPhotoAt(PH.bag.pop());
 }
 function showPhotoAt(k){
   FAM.idx=k;
+  var bi=PH.bag.indexOf(k); if(bi>=0){ PH.bag.splice(bi,1); }
   var p=FAM.photos[k], box=$("photos");
   fetchMedia(p.file,"image/jpeg",function(u){
     if(FAM.mode!=="photos"||FAM.idx!==k){ URL.revokeObjectURL(u); return; }
