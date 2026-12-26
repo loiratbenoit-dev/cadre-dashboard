@@ -1573,7 +1573,15 @@ function keepAwake(){
 keepAwake(); setInterval(keepAwake,60000);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden){ keepAwake(); } },false);
 document.addEventListener("click",keepAwake,false);
-if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(x){} }
+if("serviceWorker" in navigator){ try{
+  var hadController=!!navigator.serviceWorker.controller, swReloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(hadController&&!swReloading){ swReloading=true; location.reload(); }
+  });
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    setInterval(function(){ try{ reg.update(); }catch(x){} },5*60*1000);
+  },function(){});
+}catch(x){} }
 
 /* Bandeau "Bonjour" + heure + date figes en haut : on decale le contenu de sa hauteur. */
 function padHello(){ /* copie un ecran : en-tete dans le flux, aucun decalage */ }
