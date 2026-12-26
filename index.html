@@ -556,6 +556,28 @@
   #msg::-webkit-scrollbar-track,#news::-webkit-scrollbar-track{background:rgba(99,102,241,.12);border-radius:999px}
   #msg::-webkit-scrollbar-thumb,#news::-webkit-scrollbar-thumb{background:#6366f1;border-radius:999px;border:3px solid rgba(255,255,255,.65)}
   body.night #msg::-webkit-scrollbar-thumb,body.night #news::-webkit-scrollbar-thumb{background:#a5b4fc}
+
+  /* XV de France : un seul ascenseur pour toute la carte, premiere partie comprise */
+  .crugby{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .crugby>*{flex-shrink:0}
+  .crugby .rgrid{flex-shrink:0;min-height:0;overflow:visible}
+  .crugby #news{flex:none;min-height:0;overflow:visible;padding-right:0}
+  .crugby::-webkit-scrollbar{width:14px}
+  .crugby::-webkit-scrollbar-track{background:rgba(99,102,241,.12);border-radius:999px}
+  .crugby::-webkit-scrollbar-thumb{background:#6366f1;border-radius:999px;border:3px solid rgba(255,255,255,.65)}
+  body.night .crugby::-webkit-scrollbar-thumb{background:#a5b4fc}
+  /* Effacer un message du jour, un par un, sur cette tablette */
+  .mitem{padding-right:74px}
+  .mdel{position:absolute;top:10px;right:10px;width:52px;height:52px;border:0;border-radius:50%;
+    background:rgba(225,29,72,.12);color:#e11d48;font-size:26px;line-height:52px;text-align:center;cursor:pointer;z-index:2}
+  #msgconfirm{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);z-index:95;text-align:center;padding-top:24vh}
+  #msgconfirm .box{background:#fff;color:#1a1f36;border-radius:24px;padding:34px 40px;display:inline-block;max-width:760px;margin:0 20px}
+  #msgconfirm .q{font-size:34px;font-weight:900;margin-bottom:10px}
+  #msgconfirm .sub{font-size:22px;margin-bottom:26px}
+  #msgconfirm .yes{background:#e11d48;color:#fff;margin-left:16px}
+  #msgundo{display:none;position:fixed;left:50%;bottom:22px;z-index:96;transform:translateX(-50%);
+    background:rgba(17,24,39,.92);color:#fff;border-radius:999px;padding:12px 16px 12px 24px;font-size:21px;font-weight:700}
+  #msgundo button{border:0;border-radius:999px;background:#facc15;color:#1a1f36;font-size:20px;font-weight:900;padding:9px 20px;margin-left:16px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -623,6 +645,7 @@
 </div>
 <div id="photos"></div>
 <div id="msgphoto"></div>
+<div id="msgconfirm"></div><div id="msgundo"></div>
 <div id="bdayfull" onclick="closeBirthdayFull()"></div>
 <div id="backpill"></div>
 <div id="reader"></div>
@@ -996,7 +1019,7 @@ function renderRugby(){
 }
 /* --------- Famille (Telegram) : contenu chiffre AES-GCM, cle = SHA-256(code famille) --------- */
 var FAM={key:null, photos:[], idx:0, mode:"dash", lastTouch:0, modeSince:new Date().getTime(), locked:false, loaded:false};
-var MSG_MAX=5; /* copie : jusqu'a 5 messages affiches (texte reduit si besoin, voir #msg.many) */
+var MSG_MAX=50; /* copie : jusqu'a 5 messages affiches (texte reduit si besoin, voir #msg.many) */
 function famCode(){
   var m=/[#&]k=([A-Za-z0-9-]+)/.exec(location.hash||"");
   if(m){ try{ localStorage.setItem("famcode",m[1]); history.replaceState(null,"",location.pathname); }catch(e){} }
@@ -1078,6 +1101,40 @@ function audioPlayable(mime){
 function excludedPhotos(){ try{ return JSON.parse(localStorage.getItem("excludedPhotos")||"[]"); }catch(e){ return []; } }
 function visiblePhotos(list){ var ex=excludedPhotos(), out=[];
   for(var i=0;i<list.length;i++){ if(ex.indexOf(list[i].file)<0){ out.push(list[i]); } } return out; }
+
+function hiddenMsgIds(){ try{ return JSON.parse(localStorage.getItem("hiddenMsgIds")||"[]"); }catch(e){ return []; } }
+var MSGDEL={id:null,timer:null};
+function askDeleteMsg(id){
+  if(new Date().getTime()-MSG_SWIPE.movedAt<450){ return; }
+  MSGDEL.id=String(id);
+  var box=$("msgconfirm");
+  box.innerHTML='<div class="box"><div class="q">Effacer ce message ?</div>'+
+    '<div class="sub">Il disparaitra de cette tablette. Les autres messages resteront.</div>'+
+    '<button class="pbtn" onclick="hideDeleteMsg()">Non, le garder</button>'+
+    '<button class="pbtn yes" onclick="confirmDeleteMsg()">Oui, effacer</button></div>';
+  box.style.display="block"; FAM.lastTouch=new Date().getTime();
+}
+function hideDeleteMsg(){ var b=$("msgconfirm"); if(b){ b.style.display="none"; b.innerHTML=""; } MSGDEL.id=null; }
+function confirmDeleteMsg(){
+  if(!MSGDEL.id){ hideDeleteMsg(); return; }
+  var ids=hiddenMsgIds(), id=MSGDEL.id;
+  if(ids.indexOf(id)<0){ ids.push(id); }
+  try{ localStorage.setItem("hiddenMsgIds",JSON.stringify(ids.slice(-200))); }catch(e){}
+  hideDeleteMsg(); famMsgSig="";
+  if(FAM.lastIndex){ renderFamily(FAM.lastIndex); }
+  var u=$("msgundo");
+  u.innerHTML='Message effac&eacute;<button onclick="undoDeleteMsg(\''+id+'\')">Annuler</button>';
+  u.style.display="block";
+  if(MSGDEL.timer){ clearTimeout(MSGDEL.timer); }
+  MSGDEL.timer=setTimeout(function(){ u.style.display="none"; u.innerHTML=""; },12000);
+  FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime();
+}
+function undoDeleteMsg(id){
+  var ids=hiddenMsgIds().filter(function(x){ return x!==String(id); });
+  try{ localStorage.setItem("hiddenMsgIds",JSON.stringify(ids)); }catch(e){}
+  var u=$("msgundo"); u.style.display="none"; u.innerHTML="";
+  famMsgSig=""; if(FAM.lastIndex){ renderFamily(FAM.lastIndex); }
+}
 function renderFamily(ix){
   FAM.locked=false; FAM.loaded=true; FAM.lastIndex=ix; markUpdated();
   var t=todayISO(), ms=[], i;
@@ -1101,6 +1158,7 @@ function renderFamily(ix){
     }else{ var cp={}; for(var kk in cur){ cp[kk]=cur[kk]; } if(cp.type==="photo"){ cp.pics=[cur]; } gm.push(cp); }
   }
   ms=gm;
+  var hidden=hiddenMsgIds(); ms=ms.filter(function(m){ if(hidden.indexOf(String(m.id))>=0){ return false; } if(m.pics){ for(var hp=0;hp<m.pics.length;hp++){ if(hidden.indexOf(String(m.pics[hp].id))>=0){ return false; } } } return true; });
   MSGPHOTOS={}; for(j=0;j<ms.length;j++){ if(ms[j].type==="photo"&&ms[j].pics){ for(var qp=0;qp<ms[j].pics.length;qp++){ MSGPHOTOS[String(ms[j].pics[qp].id)]={pics:ms[j].pics,index:qp,from:ms[j].from,time:ms[j].time,text:ms[j].text||""}; } } }
   var night=document.body.className==="night";
   /* Anniversaire du jour : carte festive en tete des messages */
@@ -1124,7 +1182,8 @@ function renderFamily(ix){
         var isNew=FAM.fresh && FAM.freshUntil>new Date().getTime() && (FAM.fresh.indexOf(String(m.id))>=0 || (m.pics && (function(){ for(var z=0;z<m.pics.length;z++){ if(FAM.fresh.indexOf(String(m.pics[z].id))>=0){ return true; } } return false; })()));
         h+='<div class="mitem'+(isNew?' glow':'')+'" style="background:'+(night?c[2]:c[1])+';border-left:8px solid '+c[0]+(night?';color:#eef1f8':'')+'">'+
           '<div class="av" style="background:'+c[0]+'">'+esc((m.from||"?").charAt(0).toUpperCase())+'</div>'+
-          '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
+          '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>'+
+          '<button class="mdel" title="Effacer ce message" onclick="askDeleteMsg(\''+m.id+'\')">&#128465;&#65039;</button>';
         if(m.type==="photo" && m.pics.length===1){
           /* une photo + texte : la photo a gauche, le texte a droite */
           h+='<div class="side"><img class="msgpic" id="mi'+m.pics[0].id+'" alt="" title="Touchez pour voir en grand" onclick="openMsgPhoto(\''+m.pics[0].id+'\')">'+(m.text?'<div class="body">'+esc(m.text)+'</div>':'')+'</div>';
