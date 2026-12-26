@@ -541,6 +541,14 @@
     #festive .ft{font-size:84px}
     #bdayfull .bname{font-size:92px}
   }
+
+  /* Actualites rugby : liste defilante au doigt dans la carte, rien de coupe */
+  .crugby .rsub{flex-shrink:0}
+  .crugby #news{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:8px}
+  .crugby #news .row{align-items:flex-start}
+  .crugby #news .row .tx{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+  .crugby #news .row .tx small{display:block;margin-left:0;margin-top:2px}
+  .rsub .scrollhint{text-transform:none;letter-spacing:0;font-weight:600;opacity:.75}
 </style>
 </head>
 <body>
@@ -598,7 +606,7 @@
         <div class="rcol" id="rnext"><div class="wx-desc">Chargement&hellip;</div></div>
         <div class="rcol" id="rres"></div>
       </div>
-      <div class="rsub">Actualit&eacute;s <span id="newsSrc" style="text-transform:none;letter-spacing:0"></span></div>
+      <div class="rsub">Actualit&eacute;s <span class="scrollhint">&middot; glissez pour voir la suite</span> <span id="newsSrc" style="text-transform:none;letter-spacing:0"></span></div>
       <div id="news"><div class="wx-desc">Chargement&hellip;</div></div>
     </section>
 
@@ -903,18 +911,26 @@ var NEWS=[];
 function loadNews(){
   getJSON(bust("data/news.json"),function(j){
     var it=j.items||[], h="", i; NEWS=it;
-    for(i=0;i<it.length && i<2;i++){
+    for(i=0;i<it.length;i++){
       var inner='<div class="ic">'+"&#127945;"+'</div><div class="tx">'+esc(it[i].title)+(it[i].when?'<small>'+esc(it[i].when)+'</small>':'')+'</div>';
       /* Titres cliquables : ouvrent le mode lecture du dashboard (texte extrait
          par le robot), pas le site externe illisible sur la tablette. */
       h+='<div class="row" onclick="openArticle('+i+')">'+inner+'<div class="go">&#8250;</div></div>';
     }
     if(j.source){ $("newsSrc").innerHTML="&middot; "+esc(j.source); }
-    $("news").innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>'; markUpdated();
+    var nb=$("news"), st=nb?nb.scrollTop:0;
+    nb.innerHTML=h||'<div class="err">Pas de titres pour le moment.</div>'; nb.scrollTop=st; markUpdated();
   },function(){ $("news").innerHTML='<div class="err">Titres indisponibles pour le moment.</div>'; });
 }
 
+var NEWS_SWIPE={y:null,movedAt:0,armed:false};
+function armNewsSwipe(){
+  var nb=$("news"); if(!nb||NEWS_SWIPE.armed){ return; } NEWS_SWIPE.armed=true;
+  nb.addEventListener("touchstart",function(e){ NEWS_SWIPE.y=e.touches[0].clientY; },false);
+  nb.addEventListener("touchmove",function(e){ if(NEWS_SWIPE.y!==null && Math.abs(e.touches[0].clientY-NEWS_SWIPE.y)>12){ NEWS_SWIPE.movedAt=new Date().getTime(); } },false);
+}
 function openArticle(i){
+  if(new Date().getTime()-NEWS_SWIPE.movedAt<450){ return; } /* defilement, pas un toucher */
   var a=NEWS[i]; if(!a){ return; }
   FAM.lastTouch=new Date().getTime();
   var h='<div class="rbar"><button class="rback" onclick="closeArticle()">&#8592; Retour</button></div><div class="rbody">'+
@@ -1534,7 +1550,7 @@ function backResetSoon(){
 tick(); setInterval(tick,1000);
 loadWeather(); setInterval(loadWeather,15*60*1000);
 loadFamWx(); setInterval(loadFamWx,30*60*1000);
-loadNews(); setInterval(loadNews,30*60*1000);
+armNewsSwipe(); loadNews(); setInterval(loadNews,30*60*1000);
 loadRugby(); setInterval(loadRugby,30*60*1000); setInterval(renderRugby,60000);
 loadFamily(); setInterval(loadFamily,3*60*1000); scheduleMidnightReset();
 /* Recharge complete chaque nuit a 4h pour prendre les mises a jour du site */
