@@ -1395,11 +1395,11 @@ function showDash(byTouch){
   if(PH.uiTimer){ clearTimeout(PH.uiTimer); PH.uiTimer=null; }
   if(photoTimer){ clearInterval(photoTimer); photoTimer=null; }
 }
-/* Alternance auto : 5 min dashboard, 2 min photos (le jour, s'il y a des photos et personne ne touche) */
+/* Alternance auto : 2 min dashboard, 7 min photos (le jour, s'il y a des photos et personne ne touche) */
 setInterval(function(){
   var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7);
-  if(FAM.mode==="photos"){ if((now-FAM.modeSince>2*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
-  if(!night && FAM.photos.length && now-FAM.modeSince>5*60000 && now-FAM.lastTouch>60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
+  if(FAM.mode==="photos"){ if((now-FAM.modeSince>7*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
+  if(!night && FAM.photos.length && now-Math.max(FAM.modeSince,FAM.lastTouch)>2*60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
 },5000);
 document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
 /* Fond qui suit le ciel : aurore, journee, coucher, soiree. */
