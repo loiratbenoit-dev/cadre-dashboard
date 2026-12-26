@@ -498,6 +498,49 @@
   #bdayfull .btxt{text-shadow:0 2px 6px rgba(0,0,0,.25)}
   #bdayfull .bname{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.30)}
   #bdayfull .bhint{color:#fff;opacity:.9}
+
+  /* Photo du message du jour en grand : toucher la photo l'ouvre plein ecran */
+  .mitem img.msgpic{cursor:pointer}
+  #msgphoto{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:90}
+  #msgphoto img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+  #msgphoto .mpcap{position:absolute;left:0;right:0;bottom:0;padding:20px 28px;color:#fff;font-size:26px;line-height:1.3;
+    background:linear-gradient(transparent,rgba(0,0,0,.72));z-index:2}
+  #msgphoto .mpclose{position:absolute;top:16px;right:20px;z-index:3}
+  #msgphoto .mparr{position:absolute;top:50%;margin-top:-55px;width:90px;height:110px;border:0;border-radius:20px;
+    background:rgba(0,0,0,.38);color:#fff;font-size:80px;line-height:100px;z-index:3;cursor:pointer}
+  #msgphoto .mpl{left:14px} #msgphoto .mpr{right:14px}
+  #msgphoto .mphint{position:absolute;top:18px;left:22px;color:#fff;font-size:21px;font-weight:700;z-index:2;
+    background:rgba(0,0,0,.45);border-radius:999px;padding:8px 18px}
+  /* Portrait (tablette tournee, prise sur le cote) : tout tient sur un ecran,
+     messages en haut, meteo dessous, fetes/lune cote a cote, rugby en bas. */
+  @media(orientation:portrait) and (min-width:600px){
+    html,body{overflow:hidden}
+    body{padding:8px 10px}
+    .wrap{height:100%}
+    header{flex-wrap:wrap;padding:0 4px 6px}
+    .clock{order:1}
+    .headright{order:2;max-width:48%}
+    header .hello{order:3;flex-basis:100%;font-size:54px;padding:2px 0 0}
+    .clock .time{font-size:58px}
+    .clock .date{font-size:21px}
+    .sun{font-size:16px}
+    .grid{flex:1;min-height:0}
+    .cmsg{width:calc(100% - 12px);height:calc(33% - 12px)}
+    .cwx{width:calc(100% - 12px);height:calc(29% - 12px)}
+    .cfete,.clune{width:calc(50% - 12px);height:calc(17% - 12px)}
+    .crugby{width:calc(100% - 12px);height:calc(21% - 12px)}
+    .mitem img{max-height:190px}
+    .mitem .side img{max-height:200px}
+    .mitem img.th{height:130px}
+    #msg.many .mitem img{max-height:110px}
+    #msg.many .mitem .side img{max-height:115px}
+    #msg.many .mitem img.th{height:88px}
+    .gt{width:calc(50% - 12px);height:calc((100vh - 220px) / 4)}
+    #photos .pgrid{margin-left:-150px}
+    #bedclock .bt{font-size:150px}
+    #festive .ft{font-size:84px}
+    #bdayfull .bname{font-size:92px}
+  }
 </style>
 </head>
 <body>
@@ -564,6 +607,7 @@
   <div class="foot" id="foot"></div>
 </div>
 <div id="photos"></div>
+<div id="msgphoto"></div>
 <div id="bdayfull" onclick="closeBirthdayFull()"></div>
 <div id="backpill"></div>
 <div id="reader"></div>
@@ -1034,6 +1078,7 @@ function renderFamily(ix){
     }else{ var cp={}; for(var kk in cur){ cp[kk]=cur[kk]; } if(cp.type==="photo"){ cp.pics=[cur]; } gm.push(cp); }
   }
   ms=gm;
+  MSGPHOTOS={}; for(j=0;j<ms.length;j++){ if(ms[j].type==="photo"&&ms[j].pics){ for(var qp=0;qp<ms[j].pics.length;qp++){ MSGPHOTOS[String(ms[j].pics[qp].id)]={pics:ms[j].pics,index:qp,from:ms[j].from,time:ms[j].time,text:ms[j].text||""}; } } }
   var night=document.body.className==="night";
   /* Anniversaire du jour : carte festive en tete des messages */
   var now=new Date(), bh="", bn=[], bl=ix.birthdays||[];
@@ -1059,11 +1104,11 @@ function renderFamily(ix){
           '<div class="from" style="color:'+(night?"#fff":c[0])+'">'+esc(m.from)+' <span style="font-weight:400;opacity:.75">&middot; '+esc(m.time)+'</span></div>';
         if(m.type==="photo" && m.pics.length===1){
           /* une photo + texte : la photo a gauche, le texte a droite */
-          h+='<div class="side"><img id="mi'+m.pics[0].id+'" alt="">'+(m.text?'<div class="body">'+esc(m.text)+'</div>':'')+'</div>';
+          h+='<div class="side"><img class="msgpic" id="mi'+m.pics[0].id+'" alt="" title="Touchez pour voir en grand" onclick="openMsgPhoto(\''+m.pics[0].id+'\')">'+(m.text?'<div class="body">'+esc(m.text)+'</div>':'')+'</div>';
         }else{ if(m.text){ h+='<div class="body">'+esc(m.text)+'</div>'; } }
         if(m.type==="photo" && m.pics.length>1){
           h+='<div class="pics">';
-          for(var q=0;q<m.pics.length && q<3;q++){ h+='<img id="mi'+m.pics[q].id+'" alt=""'+(m.pics.length>1?' class="th"':'')+'>'; }
+          for(var q=0;q<m.pics.length && q<3;q++){ h+='<img class="msgpic th" id="mi'+m.pics[q].id+'" alt="" title="Touchez pour voir en grand" onclick="openMsgPhoto(\''+m.pics[q].id+'\')">'; }
           h+='</div>';
           if(m.pics.length>3){ h+='<div class="more">+ '+(m.pics.length-3)+' autres photos dans le diaporama</div>'; }
         }
@@ -1127,6 +1172,48 @@ function checkNew(ms){
     chime(); setTimeout(chime,2500);
     if($("photos") && $("photos").style.display==="block"){ showDash(true); }
   }
+}
+
+/* Photo du message du jour en plein ecran, avec fleches si album. */
+var MSGPHOTOS={}, MP={pics:[],index:0,from:"",time:"",text:"",url:null,own:false,token:0};
+function openMsgPhoto(id){
+  var e=MSGPHOTOS[String(id)]; if(!e){ return; }
+  MP.pics=e.pics; MP.index=e.index; MP.from=e.from; MP.time=e.time; MP.text=e.text;
+  FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime();
+  showMsgPhoto();
+}
+function showMsgPhoto(){
+  var box=$("msgphoto"), p=MP.pics[MP.index]; if(!box||!p){ return; }
+  MP.token++; var tok=MP.token;
+  if(MP.url&&MP.own){ URL.revokeObjectURL(MP.url); }
+  MP.url=null; MP.own=false;
+  var nav=MP.pics.length>1;
+  box.innerHTML='<div class="mphint">Touchez la photo pour revenir</div>'+
+    '<button class="pbtn mpclose" onclick="closeMsgPhoto()">&#10005; Retour</button>'+
+    (nav?'<button class="mparr mpl" onclick="stepMsgPhoto(-1)">&#8249;</button><button class="mparr mpr" onclick="stepMsgPhoto(1)">&#8250;</button>':'')+
+    '<img id="mpimg" alt="">'+
+    '<div class="mpcap">'+(MP.text?esc(MP.text)+' &middot; ':'')+'envoy&eacute;e par '+esc(MP.from||"")+(MP.time?' &middot; '+esc(MP.time):'')+
+    (nav?'<span class="pnum">'+(MP.index+1)+' / '+MP.pics.length+'</span>':'')+'</div>';
+  box.style.display="block";
+  var thumb=$("mi"+p.id), img=$("mpimg");
+  img.onclick=closeMsgPhoto;
+  if(thumb&&thumb.src&&thumb.src.indexOf("blob:")===0){ img.src=thumb.src; MP.url=thumb.src; MP.own=false; }
+  else{ fetchMedia(p.file,p.mime||"image/jpeg",function(u){
+    if(MP.token!==tok||box.style.display!=="block"){ URL.revokeObjectURL(u); return; }
+    MP.url=u; MP.own=true; var im=$("mpimg"); if(im){ im.src=u; }
+  }); }
+}
+function stepMsgPhoto(d){
+  if(!MP.pics.length){ return; }
+  MP.index=(MP.index+d+MP.pics.length)%MP.pics.length;
+  FAM.lastTouch=new Date().getTime(); showMsgPhoto();
+}
+function closeMsgPhoto(){
+  var box=$("msgphoto"); MP.token++;
+  if(MP.url&&MP.own){ URL.revokeObjectURL(MP.url); }
+  MP.url=null; MP.own=false;
+  if(box){ box.style.display="none"; box.innerHTML=""; }
+  FAM.lastTouch=new Date().getTime(); FAM.modeSince=new Date().getTime();
 }
 function loadFamily(){
   getBin(bust("data/tg/index.bin"),function(buf){
@@ -1296,7 +1383,7 @@ function showDash(byTouch){
 setInterval(function(){
   var now=new Date().getTime(), h=new Date().getHours(), night=(h>=22||h<7);
   if(FAM.mode==="photos"){ if((now-FAM.modeSince>2*60000 && now>PH.manualUntil) || (night && now>PH.manualUntil)){ showDash(false); } return; }
-  if(!night && FAM.photos.length && now-FAM.modeSince>5*60000 && now-FAM.lastTouch>60000 && $("vid").style.display!=="block"){ showPhotos(); }
+  if(!night && FAM.photos.length && now-FAM.modeSince>5*60000 && now-FAM.lastTouch>60000 && $("vid").style.display!=="block" && $("msgphoto").style.display!=="block"){ showPhotos(); }
 },5000);
 document.addEventListener("touchstart",function(){ FAM.lastTouch=new Date().getTime(); },false);
 /* Fond qui suit le ciel : aurore, journee, coucher, soiree. */
@@ -1426,6 +1513,7 @@ function backResetSoon(){
   window.addEventListener("popstate",function(){
     BACKTRAP.armed=false;
     if(BACKTRAP.exiting){ return; }
+    if($("msgphoto") && $("msgphoto").style.display==="block"){ closeMsgPhoto(); arm(); return; }
     if($("reader") && $("reader").style.display==="block"){ closeArticle(); arm(); return; }
     if($("bdayfull") && $("bdayfull").style.display==="block"){ closeBirthdayFull(); arm(); return; }
     if($("vid") && $("vid").style.display==="block" && window.closeVid){ closeVid(); arm(); return; }
