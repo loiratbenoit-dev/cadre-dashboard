@@ -5,23 +5,23 @@
    "town": "Saint-Calais",
    "temp": 9.1,
    "code": 3,
-   "min": 8.6,
+   "min": 8.5,
    "max": 10.4
   },
   {
    "who": "Sophie et Benoit",
    "town": "Azay-le-Rideau",
-   "temp": 8.9,
+   "temp": 9.1,
    "code": 3,
-   "min": 8.3,
+   "min": 8.2,
    "max": 10.1
   },
   {
    "who": "Mickael",
    "town": "Bouffry",
-   "temp": 7.9,
+   "temp": 7.8,
    "code": 3,
-   "min": 7.5,
+   "min": 7.4,
    "max": 9.4
   }
  ]
