@@ -11,7 +11,7 @@
   {
    "who": "Sophie et Benoit",
    "town": "Azay-le-Rideau",
-   "temp": 11.1,
+   "temp": 10.8,
    "code": 61,
    "min": 6.9,
    "max": 11.4
@@ -19,8 +19,8 @@
   {
    "who": "Mickael",
    "town": "Bouffry",
-   "temp": 9.7,
-   "code": 61,
+   "temp": 9.5,
+   "code": 53,
    "min": 6.1,
    "max": 9.8
   }
