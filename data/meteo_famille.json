@@ -11,10 +11,10 @@
   {
    "who": "Sophie et Benoit",
    "town": "Azay-le-Rideau",
-   "temp": 9.4,
-   "code": 3,
-   "min": 7.9,
-   "max": 9.7
+   "temp": 9.5,
+   "code": 61,
+   "min": 8.0,
+   "max": 9.6
   },
   {
    "who": "Mickael",
@@ -22,7 +22,7 @@
    "temp": 8.5,
    "code": 61,
    "min": 6.8,
-   "max": 8.7
+   "max": 8.8
   }
  ]
 }
