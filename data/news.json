@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:37:04.205394Z",
+ "updated": "2026-12-30T18:39:38.208307Z",
  "source": "Flux rugby",
  "items": [
   {
@@ -26,18 +26,23 @@
    ]
   },
   {
-   "title": "Top 14 - Antoine Dupont et Thomas Ramos au repos, Emmanuel Meafou de retour à l'entraînement collectif avant le déplacement à Bayonne",
-   "when": "mardi 29 décembre à 21h45",
-   "link": "https://www.rugbyrama.fr/2026/12/29/top-14-antoine-dupont-et-thomas-ramos-au-repos-emmanuel-meafou-de-retour-a-lentrainement-collectif-avant-le-deplacement-a-bayonne-13724154.php",
-   "publisher": "Rugbyrama",
-   "summary": "Avant le déplacement à Bayonne ce samedi, le Stade toulousain peut compter sur le retour de plusieurs joueurs. En revanche, Antoine Dupont et Thomas Ramos sont, eux, en vacances."
-  },
-  {
    "title": "En vacances, Antoine Dupont et Thomas Ramos seront absents contre Bayonne",
    "when": "mardi 29 décembre à 19h41",
    "link": "https://www.lequipe.fr/Rugby/Actualites/En-vacances-antoine-dupont-et-thomas-ramos-seront-absents-contre-bayonne/1753750#at_medium=RSS_feeds",
    "publisher": "L'Équipe",
    "summary": "Le demi de mêlée Antoine Dupont et l'arrière (ou ouvreur) Thomas Ramos ne joueront pas contre Bayonne samedi soir (21 heures). Les deux internationaux sont en vacances."
+  },
+  {
+   "title": "Matthieu Jalibert",
+   "when": "mardi 29 décembre à 17h20",
+   "link": "https://rmcsport.bfmtv.com/rugby/matthieu-jalibert_DN-202108310599.html",
+   "publisher": "RMC Sport",
+   "summary": "Matthieu Jalibert est né le 6 novembre 1998 à Saint-Germain-en-Laye. Il est rugbymen international français de rugby à XV et peut évoluer en demi d’ouverture et en arrière. Joueur de l’Union Bordeaux Bègles, son premier tournoi avec les Bleus est le tournoi des six nations en 2018.",
+   "text": [
+    "Matthieu Jalibert est né le 6 novembre 1998 à Saint-Germain-en-Laye.",
+    "Il est rugbymen international français de rugby à XV et peut évoluer en demi d’ouverture et en arrière.",
+    "Joueur de l’Union Bordeaux Bègles, son premier tournoi avec les Bleus est le tournoi des six nations en 2018."
+   ]
   }
  ]
 }
