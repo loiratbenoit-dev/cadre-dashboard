@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T23:03",
+ "updated": "2027-01-01T00:03",
  "next": [
   {
    "key": "2027-02-06",
@@ -76,116 +76,6 @@
   }
  ],
  "all": [
-  {
-   "key": "2025-02-08",
-   "kickoff": "2025-02-08T17:45",
-   "home": "Angleterre",
-   "away": "France",
-   "venue": "Allianz Stadium",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 26,
-   "as": 25
-  },
-  {
-   "key": "2025-02-23",
-   "kickoff": "2025-02-23T16:00",
-   "home": "Italie",
-   "away": "France",
-   "venue": "Stadio Olimpico",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 24,
-   "as": 73
-  },
-  {
-   "key": "2025-03-08",
-   "kickoff": "2025-03-08T15:15",
-   "home": "Irlande",
-   "away": "France",
-   "venue": "Aviva Stadium",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 27,
-   "as": 42
-  },
-  {
-   "key": "2025-03-15",
-   "kickoff": "2025-03-15T21:00",
-   "home": "France",
-   "away": "Écosse",
-   "venue": "Stade de France",
-   "comp": "Tournoi des 6 Nations",
-   "done": true,
-   "hs": 35,
-   "as": 16
-  },
-  {
-   "key": "2025-07-05",
-   "kickoff": "2025-07-05T08:05",
-   "home": "Nouvelle-Zélande",
-   "away": "France",
-   "venue": "Forsyth Barr Stadium",
-   "comp": "Match international",
-   "done": true,
-   "hs": 31,
-   "as": 27
-  },
-  {
-   "key": "2025-07-12",
-   "kickoff": "2025-07-12T08:05",
-   "home": "Nouvelle-Zélande",
-   "away": "France",
-   "venue": "Hnry Stadium",
-   "comp": "Match international",
-   "done": true,
-   "hs": 43,
-   "as": 17
-  },
-  {
-   "key": "2025-07-19",
-   "kickoff": "2025-07-19T08:05",
-   "home": "Nouvelle-Zélande",
-   "away": "France",
-   "venue": "FMG Stadium Waikato",
-   "comp": "Match international",
-   "done": true,
-   "hs": 29,
-   "as": 19
-  },
-  {
-   "key": "2025-11-08",
-   "kickoff": "2025-11-08T21:10",
-   "home": "France",
-   "away": "Afrique du Sud",
-   "venue": "Stade de France",
-   "comp": "Match international",
-   "done": true,
-   "hs": 17,
-   "as": 32
-  },
-  {
-   "key": "2025-11-15",
-   "kickoff": "2025-11-15T21:10",
-   "home": "France",
-   "away": "Fidji",
-   "venue": "Stade Matmut-Atlantique",
-   "comp": "Match international",
-   "done": true,
-   "hs": 34,
-   "as": 21
-  },
-  {
-   "key": "2025-11-22",
-   "kickoff": "2025-11-22T21:10",
-   "home": "France",
-   "away": "Australie",
-   "venue": "Stade de France",
-   "comp": "Match international",
-   "done": true,
-   "hs": 48,
-   "as": 33
-  },
   {
    "key": "2026-02-05",
    "kickoff": "2026-02-05T21:10",
