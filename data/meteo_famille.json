@@ -3,7 +3,7 @@
   {
    "who": "Natacha et Richard",
    "town": "Saint-Calais",
-   "temp": 4.3,
+   "temp": 4.4,
    "code": 3,
    "min": 4.1,
    "max": 11.7
@@ -14,15 +14,15 @@
    "temp": 5.2,
    "code": 3,
    "min": 5.1,
-   "max": 12.3
+   "max": 12.4
   },
   {
    "who": "Mickael",
    "town": "Bouffry",
-   "temp": 3.3,
+   "temp": 3.4,
    "code": 3,
-   "min": 3.1,
-   "max": 10.8
+   "min": 3.2,
+   "max": 10.7
   }
  ]
 }
